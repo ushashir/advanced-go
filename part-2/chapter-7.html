@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 7: Go's Design Philosophy — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 7</div>
+        <h1>Go's Design Philosophy — Less is More</h1>
+        <p class="chapter-intro">Go is an opinionated language. It is not opinionated in a subtle way — it has very strong views about what good code looks like and how software should be built. Understanding those opinions unlocks everything.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Go's core design principles and why they matter</li>
+          <li>The Go toolchain: go run, go build, go fmt, go test, go vet</li>
+          <li>Why gofmt is one of the best decisions in language design history</li>
+          <li>Writing and running your first Go program</li>
+        </ul>
+      </div>
+
+      <h2>The Central Principle: Simplicity is Not Simple</h2>
+      <p>
+        Rob Pike, one of Go's creators, has a saying: "Simplicity is complicated."
+        He does not mean that simple things are easy to build. He means the opposite:
+        achieving simplicity requires ruthless decisions. You have to fight to keep
+        things simple. Complexity is the default. Simple is what you work toward.
+      </p>
+      <p>
+        Go was designed with a small number of concepts. The designers looked at every
+        potential feature and asked: does this actually help programmers? Or does it
+        just give them more ways to express the same idea — which means more decisions
+        to make, more ways to be confused, more code to read?
+      </p>
+      <p>
+        If a feature did not clearly help, it was left out. This is why Go has no
+        classes, no inheritance, no exceptions, no overloading, no generics (until
+        recently). Not because the designers could not build them. Because they decided
+        not to.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">✂️ The Knife Analogy</div>
+        <p>
+          A Swiss Army knife has forty tools. A chef's knife has one. A professional
+          chef reaches for the chef's knife every single time, because a tool that does
+          one thing exceptionally well beats a tool that does forty things adequately.
+          Go is the chef's knife of programming languages.
+        </p>
+      </div>
+
+      <h2>Your First Go Program</h2>
+      <p>Let's write code immediately. Create a file called <code>hello.go</code>:</p>
+      <pre><code><span class="kw">package</span> main
+
+<span class="kw">import</span> <span class="str">"fmt"</span>
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    fmt.<span class="fn">Println</span>(<span class="str">"Hello, Gopher!"</span>)
+}</code></pre>
+      <p>Run it with:</p>
+      <pre><code>go run hello.go</code></pre>
+      <p>
+        Four things to notice immediately about this code:
+      </p>
+      <ol>
+        <li><strong><code>package main</code></strong> — every Go file belongs to a package. The <code>main</code> package is special: it's the entry point of an executable program.</li>
+        <li><strong><code>import "fmt"</code></strong> — you import packages explicitly. If you import something and don't use it, Go refuses to compile. Unused imports are an error, not a warning.</li>
+        <li><strong><code>func main()</code></strong> — the <code>main</code> function is where execution starts. No class needed. No static keyword. Just a function.</li>
+        <li><strong>No semicolons</strong> — Go inserts them automatically. You never type them.</li>
+      </ol>
+
+      <h2>The Go Toolchain</h2>
+      <p>
+        One of Go's greatest strengths is its built-in toolchain. You do not need to
+        find a formatter, a test runner, or a build tool — they all come with the language.
+      </p>
+
+      <table>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>go run file.go</code></td><td>Compile and run a file directly (for quick testing)</td></tr>
+          <tr><td><code>go build</code></td><td>Compile a binary into the current directory</td></tr>
+          <tr><td><code>go fmt ./...</code></td><td>Format all Go code to the standard style</td></tr>
+          <tr><td><code>go test ./...</code></td><td>Run all tests in the project</td></tr>
+          <tr><td><code>go vet ./...</code></td><td>Check for common mistakes (suspicious code)</td></tr>
+          <tr><td><code>go mod init</code></td><td>Initialize a new Go module (project)</td></tr>
+          <tr><td><code>go get</code></td><td>Download and install a package dependency</td></tr>
+        </tbody>
+      </table>
+
+      <h2>gofmt: The End of Code Style Debates</h2>
+      <p>
+        In most languages, teams spend enormous amounts of time debating code style.
+        Tabs or spaces? Where do the braces go? How long should lines be? These
+        debates are genuinely unproductive — the specific answer matters far less
+        than having <em>one consistent answer</em> that everyone follows.
+      </p>
+      <p>
+        Go solved this completely with <code>gofmt</code>. Run <code>go fmt ./...</code>
+        and your entire codebase is automatically reformatted to the canonical Go style.
+        There is no configuration. There is no debate. The computer decides, and everyone
+        accepts the decision. Every Go codebase on earth looks the same.
+      </p>
+      <p>
+        This sounds annoying until you experience it. In practice, it is liberating.
+        You never think about formatting. You write code, you save the file, your editor
+        formats it, and you move on.
+      </p>
+
+      <div class="box tip">
+        <div class="box-title">💡 Set Up Your Editor</div>
+        <p>
+          Install the Go extension for VS Code (or your editor of choice) and enable
+          "format on save." From that moment on, your code is automatically formatted
+          every time you hit save. You will never think about indentation again.
+        </p>
+      </div>
+
+      <h2>Explicit Over Implicit</h2>
+      <p>
+        Go values explicitness. If you want to do something, you say so. The language
+        does not guess your intentions.
+      </p>
+      <p>
+        A classic example: unused variables are a compile-time error. If you declare a
+        variable and never use it, Go refuses to build your code. This forces you to
+        keep your code clean — no leftover variables from old experiments cluttering your files.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">main</span>() {
+    x := <span class="num">42</span>  <span class="cmt">// declared but never used</span>
+    fmt.<span class="fn">Println</span>(<span class="str">"hello"</span>)
+}
+<span class="cmt">// ❌ compile error: x declared and not used</span></code></pre>
+
+      <h2>Composition Over Inheritance</h2>
+      <p>
+        Go has no classes and no inheritance. This is not an oversight — it is a
+        deliberate philosophical position. The Go designers believed that inheritance
+        hierarchies tend to become rigid, overcomplicated, and difficult to maintain.
+      </p>
+      <p>
+        Instead, Go uses <strong>composition</strong>: you build complex types by
+        combining simpler ones. And it uses <strong>interfaces</strong> to define
+        behaviour without locking you into a type hierarchy. We will cover both
+        thoroughly in Part 2.
+      </p>
+
+      <h2>One Way to Do Things</h2>
+      <p>
+        Python famously has a guiding principle: "There should be one — and preferably
+        only one — obvious way to do it." Go takes this further. In many places, there
+        is not just one obvious way — there is only one way. The language is designed
+        so that the obvious approach is also the idiomatic approach is also the correct approach.
+      </p>
+      <p>
+        This makes Go code remarkably readable across teams. A Go engineer joining a new
+        company can open an unfamiliar codebase and feel at home immediately, because
+        every Go codebase is structured the same way and formatted the same way.
+      </p>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Go's central principle is simplicity — achieved through ruthless decision-making, not laziness.</li>
+          <li>The built-in toolchain (run, build, fmt, test, vet) means you never need to search for tools.</li>
+          <li><code>gofmt</code> ends formatting debates by making one choice for everyone.</li>
+          <li>Go is explicit: unused imports and unused variables are compile errors.</li>
+          <li>Go uses composition and interfaces instead of class inheritance.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 7.1 — Write it</div>
+          <p>
+            Install Go from <strong>go.dev/dl</strong> if you haven't already. Create a file
+            called <code>hello.go</code> with the code from this chapter and run it with
+            <code>go run hello.go</code>. Change the message to include your name.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 7.2 — Provoke a compile error</div>
+          <p>
+            Add this line to your <code>main</code> function: <code>unused := 99</code>
+            and try to run the file. Read the error message Go gives you. Then remove the
+            line and confirm it compiles again.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 7.3 — Quiz</div>
+          <p>What Go command formats your code to the canonical Go style?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q7-3" placeholder="go ___" />
+            <button onclick="checkAnswerMulti('q7-3','out7-3',['go fmt','gofmt','fmt'],'Correct! go fmt (or gofmt) is the official Go formatter.')">Check Answer</button>
+            <div class="exercise-output" id="out7-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-6.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 6: The History of Go</span>
+        </a>
+        <a href="chapter-8.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 8: Data Types in Go</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

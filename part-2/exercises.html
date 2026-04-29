@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part 1 Exercises — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1</div>
+        <h1>Part 1 Exercises</h1>
+        <p class="chapter-intro">These exercises cover Chapters 6–11. Write the code, run it, and don't skip the thinking exercises — they build the mental models that make the code stick.</p>
+      </div>
+
+      <div class="exercises">
+        <h3>Section A — Fundamentals</h3>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.1 — FizzBuzz in Go</div>
+          <p>
+            Write a Go program that prints numbers 1 to 30. For multiples of 3, print
+            "Fizz" instead. For multiples of 5, print "Buzz". For multiples of both, print "FizzBuzz".
+            Use <code>%</code> for remainder.
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.2 — Type Conversion</div>
+          <p>
+            Declare an <code>int</code> variable with value 7. Divide it by 2.
+            Print the result as an integer and as a float64. What's the difference?
+            What does this tell you about integer division in Go?
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.3 — Zero Values</div>
+          <p>
+            Declare variables of types <code>int</code>, <code>float64</code>,
+            <code>string</code>, and <code>bool</code> without assigning values.
+            Print them all. Record what each zero value is.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section B — Collections</h3>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.1 — Reverse a Slice</div>
+          <p>
+            Write a function <code>reverse(s []int) []int</code> that returns the
+            elements of the slice in reverse order (do not modify the original).
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.2 — Frequency Map</div>
+          <p>
+            Given a slice of strings like <code>[]string{"go", "is", "great", "go", "is", "fast"}</code>,
+            build a map that counts how many times each word appears. Print the top word.
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.3 — Remove Duplicates</div>
+          <p>
+            Write a function that takes a <code>[]int</code> and returns a new slice
+            with all duplicate values removed, preserving the original order.
+            Hint: use a map as a "seen" set.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section C — Functions</h3>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.1 — Calculator</div>
+          <p>
+            Write a function <code>calculate(a, b float64, op string) (float64, error)</code>
+            that supports "+", "-", "*", "/". Return an error for division by zero or an
+            unknown operator.
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.2 — defer cleanup</div>
+          <p>
+            Write a function that opens a file (or pretends to), defers a "close" print,
+            then returns an error partway through. Confirm the deferred statement still runs.
+          </p>
+        </div>
+
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.3 — Higher-Order Functions</div>
+          <p>
+            Write three functions — <code>filter</code>, <code>mapInts</code>, and <code>reduce</code>
+            — that take a <code>[]int</code> and a function, and apply it to produce a filtered slice,
+            a mapped slice, and a single accumulated value, respectively.
+          </p>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-11.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 11: Functions in Go</span>
+        </a>
+        <a href="../part-3a/chapter-12.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 12: Packages &amp; Modules</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

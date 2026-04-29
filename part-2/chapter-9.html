@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 9: Variables, Constants &amp; Zero Values — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 9</div>
+        <h1>Variables, Constants &amp; Zero Values</h1>
+        <p class="chapter-intro">How you declare and name things in Go reveals a lot about the language's personality. Go gives you two ways to declare variables, a powerful constants system, and a blank identifier that solves a surprising number of problems.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>The two ways to declare variables in Go: <code>var</code> and <code>:=</code></li>
+          <li>Constants with <code>const</code> and the <code>iota</code> enumerator</li>
+          <li>The blank identifier <code>_</code> and why it is so useful</li>
+          <li>Multiple assignment and short variable declaration rules</li>
+        </ul>
+      </div>
+
+      <h2>Two Ways to Declare a Variable</h2>
+      <p>Go provides two syntaxes for declaring variables. They are both used constantly, for different reasons.</p>
+
+      <h3>Method 1: var — explicit, verbose, package-level friendly</h3>
+      <pre><code><span class="kw">var</span> name <span class="typ">string</span> = <span class="str">"Ushahemba"</span>  <span class="cmt">// explicit type and value</span>
+<span class="kw">var</span> age <span class="typ">int</span> = <span class="num">28</span>
+<span class="kw">var</span> active <span class="typ">bool</span>               <span class="cmt">// type only — zero value is false</span>
+
+<span class="cmt">// Group declaration</span>
+<span class="kw">var</span> (
+    host <span class="typ">string</span> = <span class="str">"localhost"</span>
+    port <span class="typ">int</span>    = <span class="num">8080</span>
+)</code></pre>
+
+      <h3>Method 2: := — short declaration, used inside functions</h3>
+      <pre><code>name := <span class="str">"Ushahemba"</span>   <span class="cmt">// Go infers the type (string)</span>
+age := <span class="num">28</span>             <span class="cmt">// Go infers int</span>
+active := <span class="kw">true</span>        <span class="cmt">// Go infers bool</span></code></pre>
+
+      <p>
+        The <code>:=</code> operator is the short variable declaration. It declares <em>and</em>
+        initialises in one step, and Go infers the type from the value on the right.
+        It can only be used inside functions — not at package level.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">📦 The Label Analogy</div>
+        <p>
+          Think of <code>var</code> as writing a careful label before you put anything in a box —
+          you specify what kind of contents it will hold. Think of <code>:=</code> as just
+          dropping something into a box and letting Go read the label from the contents.
+          Both put something in a box. The difference is how much you say upfront.
+        </p>
+      </div>
+
+      <h2>When to Use var vs :=</h2>
+      <table>
+        <thead>
+          <tr><th>Situation</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Package-level variable</td><td><code>var</code> (required — <code>:=</code> not allowed here)</td></tr>
+          <tr><td>Variable with no initial value (zero value)</td><td><code>var</code></td></tr>
+          <tr><td>Declaring multiple related variables</td><td><code>var ( ... )</code> block</td></tr>
+          <tr><td>Inside a function, value known immediately</td><td><code>:=</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Constants</h2>
+      <p>
+        A <code>const</code> is a value that never changes. Constants are evaluated at
+        compile time — the compiler replaces every use of the constant with its actual value.
+      </p>
+      <pre><code><span class="kw">const</span> Pi = <span class="num">3.14159</span>
+<span class="kw">const</span> AppName = <span class="str">"MyGoApp"</span>
+<span class="kw">const</span> MaxRetries <span class="typ">int</span> = <span class="num">3</span>
+
+<span class="cmt">// Constants can be grouped too</span>
+<span class="kw">const</span> (
+    StatusOK    = <span class="num">200</span>
+    StatusBad   = <span class="num">400</span>
+    StatusError = <span class="num">500</span>
+)</code></pre>
+
+      <h2>iota — The Enumerator</h2>
+      <p>
+        <code>iota</code> is a special value available inside <code>const</code> blocks.
+        It starts at 0 and increments by 1 for each constant in the block. It is Go's
+        way of creating enumerations (named sets of related constants).
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">Direction</span> <span class="typ">int</span>
+
+<span class="kw">const</span> (
+    North <span class="typ">Direction</span> = <span class="fn">iota</span> <span class="cmt">// 0</span>
+    East                    <span class="cmt">// 1</span>
+    South                   <span class="cmt">// 2</span>
+    West                    <span class="cmt">// 3</span>
+)
+
+fmt.<span class="fn">Println</span>(North, East, South, West) <span class="cmt">// 0 1 2 3</span></code></pre>
+
+      <p>You can also use iota in expressions:</p>
+      <pre><code><span class="kw">const</span> (
+    _  = <span class="fn">iota</span>             <span class="cmt">// 0 — ignored with blank identifier</span>
+    KB = <span class="num">1</span> &lt;&lt; (<span class="num">10</span> * <span class="fn">iota</span>) <span class="cmt">// 1 &lt;&lt; 10 = 1024</span>
+    MB                     <span class="cmt">// 1 &lt;&lt; 20 = 1,048,576</span>
+    GB                     <span class="cmt">// 1 &lt;&lt; 30 = 1,073,741,824</span>
+)</code></pre>
+
+      <h2>The Blank Identifier: _</h2>
+      <p>
+        Go requires you to use every variable you declare. But sometimes a function
+        returns multiple values and you only care about some of them. The blank identifier
+        <code>_</code> is a write-only variable that discards whatever is assigned to it.
+      </p>
+      <pre><code><span class="cmt">// os.Open returns (file, error) — if we only want the file:</span>
+file, _ := os.<span class="fn">Open</span>(<span class="str">"data.txt"</span>)  <span class="cmt">// discard the error (usually a bad idea!)</span>
+
+<span class="cmt">// range returns (index, value) — if we only want the value:</span>
+<span class="kw">for</span> _, user := <span class="kw">range</span> users {
+    fmt.<span class="fn">Println</span>(user.Name)
+}</code></pre>
+
+      <div class="box warning">
+        <div class="box-title">⚠️ Don't Discard Errors</div>
+        <p>
+          Using <code>_</code> to discard an error (like <code>file, _ := os.Open(...)</code>)
+          is legal but almost always wrong. If the file can't be opened, you'll proceed
+          with a nil file and crash later. Always handle errors. Chapter 16 covers this in depth.
+        </p>
+      </div>
+
+      <h2>Multiple Assignment</h2>
+      <p>Go supports assigning multiple variables in one line:</p>
+      <pre><code>x, y := <span class="num">10</span>, <span class="num">20</span>
+a, b, c := <span class="str">"go"</span>, <span class="kw">true</span>, <span class="num">3.14</span>
+
+<span class="cmt">// Swapping two variables — no temp variable needed</span>
+x, y = y, x
+fmt.<span class="fn">Println</span>(x, y) <span class="cmt">// 20 10</span></code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Use <code>var</code> at package level or when declaring with no initial value.</li>
+          <li>Use <code>:=</code> inside functions for concise declaration and initialisation.</li>
+          <li><code>const</code> declares compile-time values that never change.</li>
+          <li><code>iota</code> is an auto-incrementing counter for use inside <code>const</code> blocks.</li>
+          <li><code>_</code> discards unwanted return values — but never discard errors.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 9.1 — Write it</div>
+          <p>
+            Declare a constant block with three values representing HTTP status codes:
+            <code>OK = 200</code>, <code>NotFound = 404</code>, and <code>InternalError = 500</code>.
+            Print all three.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 9.2 — iota</div>
+          <p>
+            Create a <code>Weekday</code> type and use <code>iota</code> to declare constants
+            Monday through Sunday, starting at 1. Print each value to verify.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 9.3 — Quiz</div>
+          <p>Can the short variable declaration operator <code>:=</code> be used at package level?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q9-3" placeholder="yes or no" />
+            <button onclick="checkAnswer('q9-3','out9-3','no','Correct! := is only valid inside functions. Package-level variables must use var.')">Check Answer</button>
+            <div class="exercise-output" id="out9-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-8.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 8: Data Types in Go</span>
+        </a>
+        <a href="chapter-10.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 10: Arrays, Slices &amp; Maps</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

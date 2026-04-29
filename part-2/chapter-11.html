@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 11: Functions in Go — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 11</div>
+        <h1>Functions in Go</h1>
+        <p class="chapter-intro">Functions are the primary unit of organisation in Go. Go's functions have several features that feel unusual at first — multiple return values, named returns, variadic arguments — all of which become tools you'll reach for constantly.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Function syntax: parameters, return types, multiple returns</li>
+          <li>Named return values</li>
+          <li>Variadic functions with <code>...</code></li>
+          <li>Functions as first-class values</li>
+          <li>The <code>defer</code> statement — one of Go's most useful features</li>
+        </ul>
+      </div>
+
+      <h2>Basic Function Syntax</h2>
+      <pre><code><span class="cmt">// func name(params) returnType { body }</span>
+<span class="kw">func</span> <span class="fn">add</span>(x <span class="typ">int</span>, y <span class="typ">int</span>) <span class="typ">int</span> {
+    <span class="kw">return</span> x + y
+}
+
+<span class="cmt">// Same type params can be grouped</span>
+<span class="kw">func</span> <span class="fn">multiply</span>(x, y <span class="typ">int</span>) <span class="typ">int</span> {
+    <span class="kw">return</span> x * y
+}
+
+<span class="cmt">// No return value (void)</span>
+<span class="kw">func</span> <span class="fn">greet</span>(name <span class="typ">string</span>) {
+    fmt.<span class="fn">Printf</span>(<span class="str">"Hello, %s!\n"</span>, name)
+}</code></pre>
+
+      <h2>Multiple Return Values — Go's Superpower</h2>
+      <p>
+        This is one of Go's most distinctive features: functions can return multiple values.
+        This is used everywhere, most commonly to return a result and an error together.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">divide</span>(a, b <span class="typ">float64</span>) (<span class="typ">float64</span>, <span class="typ">error</span>) {
+    <span class="kw">if</span> b == <span class="num">0</span> {
+        <span class="kw">return</span> <span class="num">0</span>, fmt.<span class="fn">Errorf</span>(<span class="str">"cannot divide by zero"</span>)
+    }
+    <span class="kw">return</span> a / b, <span class="kw">nil</span>
+}
+
+<span class="cmt">// At the call site, you must handle both values</span>
+result, err := <span class="fn">divide</span>(<span class="num">10</span>, <span class="num">3</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    fmt.<span class="fn">Println</span>(<span class="str">"Error:"</span>, err)
+    <span class="kw">return</span>
+}
+fmt.<span class="fn">Println</span>(result) <span class="cmt">// 3.3333333333333335</span></code></pre>
+
+      <p>
+        The pattern of returning <code>(value, error)</code> is idiomatic Go. You will see
+        it in virtually every function that can fail. Error handling is covered deeply
+        in Chapter 16.
+      </p>
+
+      <h2>Named Return Values</h2>
+      <p>
+        You can give return values names. Named returns create variables in the function's
+        scope that are automatically returned by a "naked" <code>return</code> statement.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">minMax</span>(nums []<span class="typ">int</span>) (min, max <span class="typ">int</span>) {
+    min, max = nums[<span class="num">0</span>], nums[<span class="num">0</span>]
+    <span class="kw">for</span> _, n := <span class="kw">range</span> nums {
+        <span class="kw">if</span> n &lt; min { min = n }
+        <span class="kw">if</span> n &gt; max { max = n }
+    }
+    <span class="kw">return</span> <span class="cmt">// naked return — returns min and max</span>
+}</code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 Named returns — use sparingly</div>
+        <p>
+          Named returns are useful for documenting what the return values mean, and for
+          <code>defer</code> patterns. But naked returns in long functions hurt readability.
+          Use them only in short functions where the benefit is clear.
+        </p>
+      </div>
+
+      <h2>Variadic Functions</h2>
+      <p>
+        A variadic function accepts any number of arguments of the same type.
+        The <code>...</code> before the type indicates variadic. Inside the function,
+        the parameter is a slice.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">sum</span>(nums ...<span class="typ">int</span>) <span class="typ">int</span> {
+    total := <span class="num">0</span>
+    <span class="kw">for</span> _, n := <span class="kw">range</span> nums {
+        total += n
+    }
+    <span class="kw">return</span> total
+}
+
+fmt.<span class="fn">Println</span>(<span class="fn">sum</span>(<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>))        <span class="cmt">// 6</span>
+fmt.<span class="fn">Println</span>(<span class="fn">sum</span>(<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>)) <span class="cmt">// 100</span>
+
+<span class="cmt">// Pass a slice using ... to expand it</span>
+nums := []<span class="typ">int</span>{<span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>}
+fmt.<span class="fn">Println</span>(<span class="fn">sum</span>(nums...)) <span class="cmt">// 18</span></code></pre>
+
+      <h2>Functions as First-Class Values</h2>
+      <p>
+        In Go, functions are values — they can be assigned to variables, passed as arguments,
+        and returned from other functions.
+      </p>
+      <pre><code><span class="cmt">// Assign a function to a variable</span>
+double := <span class="kw">func</span>(x <span class="typ">int</span>) <span class="typ">int</span> {
+    <span class="kw">return</span> x * <span class="num">2</span>
+}
+fmt.<span class="fn">Println</span>(<span class="fn">double</span>(<span class="num">5</span>)) <span class="cmt">// 10</span>
+
+<span class="cmt">// Function as parameter</span>
+<span class="kw">func</span> <span class="fn">apply</span>(nums []<span class="typ">int</span>, fn <span class="kw">func</span>(<span class="typ">int</span>) <span class="typ">int</span>) []<span class="typ">int</span> {
+    result := <span class="fn">make</span>([]<span class="typ">int</span>, <span class="fn">len</span>(nums))
+    <span class="kw">for</span> i, n := <span class="kw">range</span> nums {
+        result[i] = <span class="fn">fn</span>(n)
+    }
+    <span class="kw">return</span> result
+}
+
+doubled := <span class="fn">apply</span>([]<span class="typ">int</span>{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>}, double)
+fmt.<span class="fn">Println</span>(doubled) <span class="cmt">// [2 4 6]</span></code></pre>
+
+      <h2>defer — "Do This Before You Leave"</h2>
+      <p>
+        <code>defer</code> schedules a function call to run when the surrounding function
+        returns — no matter how it returns (normally, via <code>return</code>, or due to a
+        <code>panic</code>). Deferred calls run in last-in, first-out order.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🏨 The Hotel Checkout Analogy</div>
+        <p>
+          When you check into a hotel, you know you'll need to check out before you leave —
+          no matter what happens during your stay. <code>defer</code> is like booking your
+          checkout at the same time as your check-in. You say "when this function finishes,
+          run this cleanup code," and Go guarantees it will happen.
+        </p>
+      </div>
+
+      <pre><code><span class="kw">func</span> <span class="fn">readFile</span>(path <span class="typ">string</span>) <span class="typ">error</span> {
+    file, err := os.<span class="fn">Open</span>(path)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> err
+    }
+    <span class="kw">defer</span> file.<span class="fn">Close</span>() <span class="cmt">// runs when readFile returns, no matter what</span>
+
+    <span class="cmt">// ... read from file ...</span>
+    <span class="kw">return</span> <span class="kw">nil</span>
+}
+
+<span class="cmt">// Deferred calls run LIFO (last in, first out)</span>
+<span class="kw">func</span> <span class="fn">example</span>() {
+    <span class="kw">defer</span> fmt.<span class="fn">Println</span>(<span class="str">"third"</span>)
+    <span class="kw">defer</span> fmt.<span class="fn">Println</span>(<span class="str">"second"</span>)
+    <span class="kw">defer</span> fmt.<span class="fn">Println</span>(<span class="str">"first"</span>)
+    <span class="cmt">// Output: first, second, third</span>
+}</code></pre>
+
+      <p>
+        <code>defer</code> is most often used for cleanup: closing files, releasing locks,
+        closing database connections. It ensures the cleanup code lives next to the
+        acquisition code, making it much harder to forget.
+      </p>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Go functions can return multiple values — the most common pattern is <code>(result, error)</code>.</li>
+          <li>Named return values create named variables that a bare <code>return</code> sends back.</li>
+          <li>Variadic functions accept any number of arguments of a single type.</li>
+          <li>Functions are first-class values — they can be stored in variables and passed around.</li>
+          <li><code>defer</code> schedules cleanup code to run when the function exits, guaranteed.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 11.1 — Multiple returns</div>
+          <p>
+            Write a function <code>swap(a, b int) (int, int)</code> that returns the two
+            values in reversed order. Call it and print the result.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 11.2 — defer ordering</div>
+          <p>
+            Write a function with three <code>defer</code> statements that print
+            "A", "B", and "C". What order do they print in? Run it to confirm your prediction.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 11.3 — Quiz</div>
+          <p>In what order do deferred function calls execute?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q11-3" placeholder="LIFO or FIFO?" />
+            <button onclick="checkAnswer('q11-3','out11-3','lifo','Correct! Deferred calls execute LIFO — last in, first out — like a stack.')">Check Answer</button>
+            <div class="exercise-output" id="out11-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-10.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 10: Arrays, Slices &amp; Maps</span>
+        </a>
+        <a href="exercises.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Part 1 Exercises</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

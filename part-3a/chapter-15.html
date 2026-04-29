@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 15: Interfaces — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2 · Chapter 15</div>
+        <h1>Interfaces — The Contract</h1>
+        <p class="chapter-intro">Interfaces are Go's most powerful abstraction mechanism. They define behaviour without dictating implementation. Once you understand them, you will see them used everywhere — and you will use them constantly yourself.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>What an interface is and how it works</li>
+          <li>Implicit satisfaction — no <code>implements</code> keyword needed</li>
+          <li>The empty interface <code>any</code> (interface{})</li>
+          <li>Type assertions and type switches</li>
+          <li>Composing interfaces from smaller ones</li>
+          <li>The <code>Stringer</code> and <code>error</code> interfaces</li>
+        </ul>
+      </div>
+
+      <h2>What is an Interface?</h2>
+      <p>
+        An interface defines a set of method signatures — it says: "anything that has
+        these methods is this type." Critically, a type does not need to declare that
+        it implements an interface. If it has the methods, it automatically satisfies
+        the interface.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">📋 The Job Description Analogy</div>
+        <p>
+          An interface is like a job description: "We need someone who can <em>write</em>
+          and <em>present</em>." You don't care whether the person is a journalist, an
+          academic, or a YouTuber. If they can write and present, they qualify.
+          In Go, any type that has the required methods automatically satisfies
+          the interface — no declaration needed.
+        </p>
+      </div>
+
+      <pre><code><span class="kw">type</span> <span class="typ">Shape</span> <span class="kw">interface</span> {
+    <span class="fn">Area</span>()      <span class="typ">float64</span>
+    <span class="fn">Perimeter</span>() <span class="typ">float64</span>
+}
+
+<span class="kw">type</span> <span class="typ">Circle</span> <span class="kw">struct</span>{ Radius <span class="typ">float64</span> }
+<span class="kw">func</span> (c <span class="typ">Circle</span>) <span class="fn">Area</span>()      <span class="typ">float64</span> { <span class="kw">return</span> <span class="num">3.14159</span> * c.Radius * c.Radius }
+<span class="kw">func</span> (c <span class="typ">Circle</span>) <span class="fn">Perimeter</span>() <span class="typ">float64</span> { <span class="kw">return</span> <span class="num">2</span> * <span class="num">3.14159</span> * c.Radius }
+
+<span class="kw">type</span> <span class="typ">Rectangle</span> <span class="kw">struct</span>{ Width, Height <span class="typ">float64</span> }
+<span class="kw">func</span> (r <span class="typ">Rectangle</span>) <span class="fn">Area</span>()      <span class="typ">float64</span> { <span class="kw">return</span> r.Width * r.Height }
+<span class="kw">func</span> (r <span class="typ">Rectangle</span>) <span class="fn">Perimeter</span>() <span class="typ">float64</span> { <span class="kw">return</span> <span class="num">2</span> * (r.Width + r.Height) }
+
+<span class="cmt">// Both Circle and Rectangle satisfy Shape — no declaration needed</span>
+<span class="kw">func</span> <span class="fn">printArea</span>(s <span class="typ">Shape</span>) {
+    fmt.<span class="fn">Printf</span>(<span class="str">"Area: %.2f\n"</span>, s.<span class="fn">Area</span>())
+}
+
+<span class="fn">printArea</span>(<span class="typ">Circle</span>{Radius: <span class="num">5</span>})
+<span class="fn">printArea</span>(<span class="typ">Rectangle</span>{Width: <span class="num">4</span>, Height: <span class="num">6</span>})</code></pre>
+
+      <h2>The Empty Interface: any</h2>
+      <p>
+        An interface with no methods is satisfied by every type. Go 1.18 introduced
+        <code>any</code> as an alias for <code>interface{}</code>. It is Go's way of
+        saying "I accept any value."
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">printAnything</span>(v <span class="kw">any</span>) {
+    fmt.<span class="fn">Println</span>(v)
+}
+
+<span class="fn">printAnything</span>(<span class="num">42</span>)
+<span class="fn">printAnything</span>(<span class="str">"hello"</span>)
+<span class="fn">printAnything</span>([]<span class="typ">int</span>{<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>})</code></pre>
+
+      <div class="box warning">
+        <div class="box-title">⚠️ Use any sparingly</div>
+        <p>
+          <code>any</code> trades away type safety. When you use it, you lose all the
+          benefits of Go's type system. Reach for it when working with JSON, plugins,
+          or generic data structures — but prefer concrete types or generics when you
+          know the type you're working with.
+        </p>
+      </div>
+
+      <h2>Type Assertions</h2>
+      <p>
+        A type assertion extracts the concrete type from an interface value. Use the
+        comma-ok pattern to do it safely.
+      </p>
+      <pre><code><span class="kw">var</span> v <span class="kw">any</span> = <span class="str">"hello"</span>
+
+<span class="cmt">// Unsafe — panics if wrong type</span>
+s := v.(<span class="typ">string</span>)
+
+<span class="cmt">// Safe — comma-ok pattern</span>
+s, ok := v.(<span class="typ">string</span>)
+<span class="kw">if</span> ok {
+    fmt.<span class="fn">Println</span>(<span class="str">"It's a string:"</span>, s)
+} <span class="kw">else</span> {
+    fmt.<span class="fn">Println</span>(<span class="str">"Not a string"</span>)
+}</code></pre>
+
+      <h2>Type Switches</h2>
+      <p>A type switch checks multiple types at once:</p>
+      <pre><code><span class="kw">func</span> <span class="fn">describe</span>(v <span class="kw">any</span>) {
+    <span class="kw">switch</span> val := v.(<span class="kw">type</span>) {
+    <span class="kw">case</span> <span class="typ">int</span>:
+        fmt.<span class="fn">Printf</span>(<span class="str">"int: %d\n"</span>, val)
+    <span class="kw">case</span> <span class="typ">string</span>:
+        fmt.<span class="fn">Printf</span>(<span class="str">"string: %q\n"</span>, val)
+    <span class="kw">case</span> <span class="typ">bool</span>:
+        fmt.<span class="fn">Printf</span>(<span class="str">"bool: %v\n"</span>, val)
+    <span class="kw">default</span>:
+        fmt.<span class="fn">Printf</span>(<span class="str">"unknown type: %T\n"</span>, val)
+    }
+}</code></pre>
+
+      <h2>Interface Composition</h2>
+      <p>You can compose interfaces from smaller ones:</p>
+      <pre><code><span class="kw">type</span> <span class="typ">Reader</span> <span class="kw">interface</span> {
+    <span class="fn">Read</span>(p []<span class="typ">byte</span>) (n <span class="typ">int</span>, err <span class="typ">error</span>)
+}
+
+<span class="kw">type</span> <span class="typ">Writer</span> <span class="kw">interface</span> {
+    <span class="fn">Write</span>(p []<span class="typ">byte</span>) (n <span class="typ">int</span>, err <span class="typ">error</span>)
+}
+
+<span class="cmt">// Composed interface — satisfying both Reader and Writer</span>
+<span class="kw">type</span> <span class="typ">ReadWriter</span> <span class="kw">interface</span> {
+    <span class="typ">Reader</span>
+    <span class="typ">Writer</span>
+}</code></pre>
+
+      <h2>The Stringer Interface</h2>
+      <p>
+        The <code>fmt</code> package looks for a <code>String() string</code> method
+        on any type you print. If it finds one, it calls it. This is the <code>Stringer</code>
+        interface and it is one of the most useful in Go.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">User</span> <span class="kw">struct</span> {
+    Name  <span class="typ">string</span>
+    Email <span class="typ">string</span>
+}
+
+<span class="kw">func</span> (u <span class="typ">User</span>) <span class="fn">String</span>() <span class="typ">string</span> {
+    <span class="kw">return</span> fmt.<span class="fn">Sprintf</span>(<span class="str">"%s &lt;%s&gt;"</span>, u.Name, u.Email)
+}
+
+u := <span class="typ">User</span>{Name: <span class="str">"Alice"</span>, Email: <span class="str">"alice@example.com"</span>}
+fmt.<span class="fn">Println</span>(u) <span class="cmt">// Alice &lt;alice@example.com&gt;</span></code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>An interface defines a set of method signatures — any type with those methods satisfies it.</li>
+          <li>Satisfaction is implicit — no <code>implements</code> keyword.</li>
+          <li><code>any</code> (alias for <code>interface{}</code>) accepts every type — use sparingly.</li>
+          <li>Type assertions and type switches extract concrete types from interface values.</li>
+          <li>Interfaces compose — build large interfaces from small, focused ones.</li>
+          <li>Implement <code>String() string</code> to control how your types print.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 15.1 — Animal sounds</div>
+          <p>
+            Define a <code>Speaker</code> interface with a <code>Sound() string</code> method.
+            Create three types — <code>Dog</code>, <code>Cat</code>, <code>Cow</code> —
+            each implementing <code>Sound()</code>. Write a function
+            <code>makeNoise(s Speaker)</code> that calls and prints the sound.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 15.2 — Stringer</div>
+          <p>
+            Create a <code>Temperature</code> type (float64). Give it a <code>String()</code>
+            method that prints the temperature in both Celsius and Fahrenheit
+            (e.g., "100°C / 212°F").
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 15.3 — Quiz</div>
+          <p>Does a type in Go need to explicitly declare that it implements an interface?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q15-3" placeholder="yes or no" />
+            <button onclick="checkAnswer('q15-3','out15-3','no','Correct! Go uses implicit interface satisfaction — if a type has the methods, it satisfies the interface automatically.')">Check Answer</button>
+            <div class="exercise-output" id="out15-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-14.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 14: Structs &amp; Methods</span>
+        </a>
+        <a href="chapter-16.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 16: Error Handling</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

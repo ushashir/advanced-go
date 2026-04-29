@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About the Author — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+  <style>
+    .author-hero {
+      background: linear-gradient(135deg, #0c1929 0%, #0c4a6e 60%, #0891b2 100%);
+      color: white;
+      padding: 3rem 2.5rem;
+      margin: -3rem -2.5rem 3rem;
+      border-radius: 0 0 16px 16px;
+    }
+    .author-hero h1 { color: white; font-size: 2.2rem; }
+    .author-hero .role { font-size: 1rem; color: rgba(255,255,255,0.75); margin-top: 0.25rem; font-weight: 500; }
+    .author-hero .location { font-size: 0.875rem; color: rgba(255,255,255,0.55); margin-top: 0.15rem; }
+    .journey-timeline { position: relative; padding-left: 2rem; margin: 2rem 0; }
+    .journey-timeline::before { content: ''; position: absolute; left: 0.45rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #0891b2, #10b981, #16a34a); }
+    .journey-step { position: relative; margin-bottom: 1.75rem; }
+    .journey-step::before { content: ''; position: absolute; left: -1.65rem; top: 0.35rem; width: 10px; height: 10px; border-radius: 50%; background: #0891b2; border: 2px solid white; box-shadow: 0 0 0 2px #0891b2; }
+    .journey-step .year { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #0891b2; margin-bottom: 0.2rem; }
+    .journey-step h3 { margin-top: 0; margin-bottom: 0.3rem; font-size: 1rem; }
+    .journey-step p { font-size: 0.9rem; color: var(--text-light); margin: 0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .stat-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+    .stat-card .stat-number { font-size: 1.75rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .stat-card .stat-label { font-size: 0.75rem; color: var(--text-light); margin-top: 0.3rem; }
+    .cta-box { background: linear-gradient(135deg, #0c1929, #0891b2); color: white; border-radius: var(--radius); padding: 2rem; margin-top: 2.5rem; text-align: center; }
+    .cta-box h2 { color: white; border: none; margin-top: 0; font-size: 1.5rem; }
+    .cta-box p { color: rgba(255,255,255,0.85); font-size: 1rem; max-width: 500px; margin: 0 auto 1.5rem; }
+    .cta-btn { display: inline-block; background: #10b981; color: #042f1f; font-weight: 700; padding: 0.75rem 2rem; border-radius: 100px; text-decoration: none; font-size: 0.95rem; transition: transform 0.15s, box-shadow 0.15s; }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,.4); color: #042f1f; text-decoration: none; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+    .link-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.9rem; background: rgba(255,255,255,0.15); border-radius: 100px; font-size: 0.8rem; color: white; text-decoration: none; border: 1px solid rgba(255,255,255,0.25); transition: background 0.15s; }
+    .link-pill:hover { background: rgba(255,255,255,0.25); color: white; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="index.html">📖 Table of Contents</a><a href="introduction.html">Introduction</a><a href="about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="part-2/chapter-6.html">Ch 6 · History of Go</a><a href="part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="part-2/chapter-8.html">Ch 8 · Data Types</a><a href="part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="part-2/chapter-11.html">Ch 11 · Functions</a><a href="part-2/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3A — Advanced Go: Foundations</div><a href="part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="part-3a/exercises.html">Part 3A Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3B — Advanced Go: Concurrency</div><a href="part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="part-3b/chapter-18.html">Ch 18 · Channels</a><a href="part-3b/chapter-19.html">Ch 19 · Select</a><a href="part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="part-3b/chapter-21.html">Ch 21 · Context</a><a href="part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="part-3b/exercises.html">Part 3B Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="part-4/chapter-24.html">Ch 24 · Testing</a><a href="part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="part-4/chapter-26.html">Ch 26 · Databases</a><a href="part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="part-5/chapter-30.html">Ch 30 · Communities</a><a href="part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="author-hero">
+        <div class="chapter-tag" style="background:rgba(255,255,255,0.2);color:white;">About the Author</div>
+        <h1>Ushahemba Shir</h1>
+        <div class="role">Backend Software Engineer · Fintech &amp; Healthtech Systems</div>
+        <div class="location">📍 Lagos, Nigeria</div>
+        <div class="links-row" style="margin-top:1.25rem">
+          <a class="link-pill" href="https://ushahembashir.vercel.app/" target="_blank">🌐 Website</a>
+          <a class="link-pill" href="https://github.com/ushashir" target="_blank">⌥ GitHub</a>
+          <a class="link-pill" href="https://linkedin.com/in/ushashir" target="_blank">in LinkedIn</a>
+          <a class="link-pill" href="mailto:ushahembashir@gmail.com">✉ Email</a>
+        </div>
+      </div>
+
+      <h2>The Story Behind This Book</h2>
+      <p>
+        Ushahemba Shir did not set out to write a Go book. He set out to understand Go —
+        really understand it, not just copy patterns from Stack Overflow. That distinction
+        matters more than most developers admit.
+      </p>
+      <p>
+        After years of building production systems in JavaScript and Java, he picked up Go
+        while working on a high-performance payment integration at Soft Alliance, which
+        connects to the Central Bank of Nigeria's disbursement infrastructure. The
+        constraint was simple: the system had to be fast, it had to handle thousands of
+        concurrent requests, and it could not fall over. Go was the obvious tool.
+      </p>
+      <p>
+        But the deeper he went, the more he realised that Go was not just a tool — it was
+        a philosophy. A specific, opinionated, deliberately minimal way of thinking about
+        software. And almost nothing he found online explained that philosophy to someone
+        who had not already absorbed it through years of experience. This book is his
+        attempt to fill that gap.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-number">6+</div><div class="stat-label">Years of engineering experience</div></div>
+        <div class="stat-card"><div class="stat-number">200+</div><div class="stat-label">Hospitals served via his systems</div></div>
+        <div class="stat-card"><div class="stat-number">3×</div><div class="stat-label">Payment platform speed gain</div></div>
+        <div class="stat-card"><div class="stat-number">50%</div><div class="stat-label">Faster release cycles</div></div>
+      </div>
+
+      <h2>Why a Backend Engineer Wrote This</h2>
+      <p>
+        Go is, at its core, a backend language. It was built by engineers at Google
+        to solve backend problems — compilation speed, server performance, concurrency
+        at scale. It makes sense that the people who understand it most deeply tend to
+        be the people building backend systems.
+      </p>
+      <p>
+        Ushahemba has built payment APIs that process government disbursements.
+        He has designed the laboratory management system for a healthtech platform
+        serving hospitals across Nigeria. He has debugged race conditions in live
+        payment flows, tuned PostgreSQL queries that were bottlenecking throughput,
+        and shipped systems where a bug is not an inconvenience — it is a missed
+        salary payment or a delayed medical result.
+      </p>
+      <p>
+        That context shapes this book. The examples are grounded in the kinds of
+        systems Go is actually used to build. The explanations of concurrency are not
+        toy examples — they reflect the patterns that appear in production software.
+      </p>
+
+      <h2>The Journey</h2>
+      <div class="journey-timeline">
+        <div class="journey-step">
+          <div class="year">2016</div>
+          <h3>University of Nigeria — Economics &amp; Library &amp; Information Science</h3>
+          <p>An unconventional starting point. The degree taught systems thinking, information architecture, and how to organise knowledge — skills that transferred directly into software design.</p>
+        </div>
+        <div class="journey-step">
+          <div class="year">2019–2020</div>
+          <h3>Self-taught JavaScript → First Professional Role</h3>
+          <p>Spent months wrestling with closures, async, and prototypes through trial and error. Joined Nawill Technology Ltd as a full-stack developer building Node.js backends and React frontends.</p>
+        </div>
+        <div class="journey-step">
+          <div class="year">2022</div>
+          <h3>Decagon Institute — Software Engineering &amp; Leadership</h3>
+          <p>Formalised engineering practice through one of Nigeria's most selective developer programmes. Deepened expertise in software architecture, testing, and team leadership.</p>
+        </div>
+        <div class="journey-step">
+          <div class="year">2023</div>
+          <h3>MEST Africa — Technology Entrepreneurship</h3>
+          <p>Joined the pan-African entrepreneurship programme, studying at the intersection of engineering, business, and communication — the foundation of both this book and the Advanced JavaScript companion volume.</p>
+        </div>
+        <div class="journey-step">
+          <div class="year">2023–2025</div>
+          <h3>Senior Backend Developer — Octosoft Technologies</h3>
+          <p>Led backend development for a healthtech platform serving 200+ hospitals across Nigeria. Built laboratory module, dynamic form systems, and CI/CD automation cutting release time by 50%.</p>
+        </div>
+        <div class="journey-step">
+          <div class="year">2025 – Present</div>
+          <h3>Backend Engineer — Soft Alliance (CBN-connected infrastructure)</h3>
+          <p>Integrating Interswitch, Remitta, and CBN APIs for real-time government disbursements. Achieved 3× performance gain on the payment platform through PostgreSQL indexing and caching. This is where Go became a daily tool.</p>
+        </div>
+      </div>
+
+      <h2>Technical Background</h2>
+      <p>
+        Ushahemba works across the full backend stack — Go, Node.js, NestJS, TypeScript,
+        Java/Spring Boot, PostgreSQL, MongoDB, Redis, Docker, and AWS. He has built
+        microservice architectures, event-driven systems, and REST APIs at financial
+        transaction scale.
+      </p>
+      <p>
+        This book focuses on Go — the language he has found most intellectually satisfying
+        and most suited to the class of problems he solves professionally. He wrote it
+        because the best way to deeply understand something is to explain it to someone
+        who does not yet understand it at all.
+      </p>
+
+      <div class="cta-box">
+        <h2>Start Reading</h2>
+        <p>The best time to learn Go was five years ago. The second best time is now.</p>
+        <a href="introduction.html" class="cta-btn">Read the Introduction →</a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="auth.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

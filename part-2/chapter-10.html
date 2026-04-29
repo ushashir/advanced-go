@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 10: Arrays, Slices &amp; Maps — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 10</div>
+        <h1>Arrays, Slices &amp; Maps</h1>
+        <p class="chapter-intro">Slices are the backbone of Go. You will use them in almost every program you write. Understanding the difference between an array and a slice is one of the most important insights in the language.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Arrays — fixed-size, value types</li>
+          <li>Slices — Go's dynamic, flexible list type</li>
+          <li>How <code>append</code>, <code>make</code>, and <code>len</code>/<code>cap</code> work</li>
+          <li>Maps — Go's key-value store</li>
+          <li>Iterating with <code>for range</code></li>
+        </ul>
+      </div>
+
+      <h2>Arrays — Fixed and Rigid</h2>
+      <p>
+        An array is a fixed-length sequence of elements of the same type. The size is
+        part of the type — <code>[3]int</code> and <code>[5]int</code> are different types
+        and cannot be used interchangeably.
+      </p>
+      <pre><code><span class="kw">var</span> scores [<span class="num">3</span>]<span class="typ">int</span>             <span class="cmt">// [0, 0, 0] — zero values</span>
+scores[<span class="num">0</span>] = <span class="num">95</span>
+scores[<span class="num">1</span>] = <span class="num">87</span>
+scores[<span class="num">2</span>] = <span class="num">91</span>
+
+names := [<span class="num">3</span>]<span class="typ">string</span>{<span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span>}
+
+<span class="cmt">// Let Go count the elements</span>
+primes := [...]<span class="typ">int</span>{<span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>, <span class="num">7</span>, <span class="num">11</span>}</code></pre>
+      <p>
+        Arrays are value types. When you assign an array to a new variable or pass it
+        to a function, Go copies the entire array. In practice, you will rarely use arrays
+        directly — slices are almost always what you want.
+      </p>
+
+      <h2>Slices — The Backbone of Go</h2>
+      <p>
+        A slice is a dynamic, flexible view into an array. Unlike an array, a slice has
+        no fixed length — you can append items to it and it grows automatically.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🪟 The Window Analogy</div>
+        <p>
+          An array is a building. A slice is a window into that building — it shows you
+          some of the rooms, starting at a particular floor, covering a particular range.
+          Multiple slices can look at different parts of the same building. When you
+          <code>append</code> past the window's capacity, Go builds a bigger building
+          and moves everything there.
+        </p>
+      </div>
+
+      <pre><code><span class="cmt">// Slice literal</span>
+fruits := []<span class="typ">string</span>{<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"mango"</span>}
+
+<span class="cmt">// make(type, length, capacity)</span>
+nums := <span class="fn">make</span>([]<span class="typ">int</span>, <span class="num">0</span>, <span class="num">10</span>) <span class="cmt">// empty slice, preallocated for 10 items</span>
+
+<span class="cmt">// append adds elements, returns a new slice</span>
+nums = <span class="fn">append</span>(nums, <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+nums = <span class="fn">append</span>(nums, <span class="num">4</span>)
+
+fmt.<span class="fn">Println</span>(<span class="fn">len</span>(nums)) <span class="cmt">// 4 — number of elements</span>
+fmt.<span class="fn">Println</span>(<span class="fn">cap</span>(nums)) <span class="cmt">// 10 — underlying array capacity</span></code></pre>
+
+      <h3>Slicing a slice</h3>
+      <pre><code>letters := []<span class="typ">string</span>{<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>, <span class="str">"d"</span>, <span class="str">"e"</span>}
+first3 := letters[<span class="num">0</span>:<span class="num">3</span>]  <span class="cmt">// ["a", "b", "c"] — index 0 up to (not including) 3</span>
+last2  := letters[<span class="num">3</span>:]   <span class="cmt">// ["d", "e"]</span>
+all    := letters[:]     <span class="cmt">// full slice</span></code></pre>
+
+      <div class="box warning">
+        <div class="box-title">⚠️ Slices share underlying memory</div>
+        <p>
+          When you slice a slice, both the original and the new slice point to the same
+          underlying array. Modifying one can affect the other. If you need a truly independent
+          copy, use the built-in <code>copy()</code> function:
+          <code>dst := make([]string, len(src)); copy(dst, src)</code>
+        </p>
+      </div>
+
+      <h2>Maps — Key-Value Storage</h2>
+      <p>
+        A map stores key-value pairs. Every key must be the same type; every value must
+        be the same type. Maps are reference types — they are created on the heap and
+        passed by reference.
+      </p>
+      <pre><code><span class="cmt">// Map literal</span>
+ages := <span class="kw">map</span>[<span class="typ">string</span>]<span class="typ">int</span>{
+    <span class="str">"Alice"</span>: <span class="num">30</span>,
+    <span class="str">"Bob"</span>:   <span class="num">25</span>,
+}
+
+<span class="cmt">// make for an empty map</span>
+scores := <span class="fn">make</span>(<span class="kw">map</span>[<span class="typ">string</span>]<span class="typ">int</span>)
+
+<span class="cmt">// Set a value</span>
+scores[<span class="str">"Alice"</span>] = <span class="num">95</span>
+
+<span class="cmt">// Read a value</span>
+score := scores[<span class="str">"Alice"</span>]  <span class="cmt">// 95</span>
+
+<span class="cmt">// Check if a key exists — the "comma ok" pattern</span>
+val, ok := scores[<span class="str">"Bob"</span>]
+<span class="kw">if</span> !ok {
+    fmt.<span class="fn">Println</span>(<span class="str">"Bob not found"</span>)
+}
+
+<span class="cmt">// Delete a key</span>
+<span class="fn">delete</span>(scores, <span class="str">"Alice"</span>)</code></pre>
+
+      <h2>Iterating with for range</h2>
+      <p>The <code>for range</code> loop is Go's standard way to iterate over slices, arrays, maps, and channels.</p>
+      <pre><code>fruits := []<span class="typ">string</span>{<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"mango"</span>}
+
+<span class="cmt">// index and value</span>
+<span class="kw">for</span> i, fruit := <span class="kw">range</span> fruits {
+    fmt.<span class="fn">Printf</span>(<span class="str">"%d: %s\n"</span>, i, fruit)
+}
+
+<span class="cmt">// only value (discard index)</span>
+<span class="kw">for</span> _, fruit := <span class="kw">range</span> fruits {
+    fmt.<span class="fn">Println</span>(fruit)
+}
+
+<span class="cmt">// Map iteration (order is random each time)</span>
+ages := <span class="kw">map</span>[<span class="typ">string</span>]<span class="typ">int</span>{<span class="str">"Alice"</span>: <span class="num">30</span>, <span class="str">"Bob"</span>: <span class="num">25</span>}
+<span class="kw">for</span> name, age := <span class="kw">range</span> ages {
+    fmt.<span class="fn">Printf</span>(<span class="str">"%s is %d\n"</span>, name, age)
+}</code></pre>
+
+      <div class="box fun-fact">
+        <div class="box-title">🎉 Fun Fact</div>
+        <p>
+          Map iteration order in Go is intentionally randomised. The Go runtime shuffles
+          map keys on every iteration to prevent developers from accidentally relying on
+          a specific order (which would be a latent bug). If you need sorted map keys,
+          collect them into a slice, sort the slice, then iterate.
+        </p>
+      </div>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Arrays are fixed-size, value types — you'll rarely use them directly.</li>
+          <li>Slices are dynamic views into arrays — the most-used data structure in Go.</li>
+          <li><code>append</code> adds to a slice; always assign the result back (<code>s = append(s, ...)</code>).</li>
+          <li>Maps store key-value pairs; use the comma-ok pattern to check if a key exists.</li>
+          <li><code>for range</code> iterates over slices, maps, arrays, and channels.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 10.1 — Build a slice</div>
+          <p>
+            Create an empty slice of integers. Use a <code>for</code> loop to append
+            the numbers 1 through 10. Then print the sum of all elements.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 10.2 — Word counter</div>
+          <p>
+            Given the string <code>"the cat sat on the mat"</code>, split it by spaces
+            (hint: use <code>strings.Fields()</code>) and use a map to count how many
+            times each word appears. Print the result.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 10.3 — Quiz</div>
+          <p>What is the zero value of a map in Go?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q10-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswer('q10-3','out10-3','nil','Correct! An uninitialised map has the zero value nil. Always initialise with make() or a literal before writing to it.')">Check Answer</button>
+            <div class="exercise-output" id="out10-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-9.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 9: Variables &amp; Constants</span>
+        </a>
+        <a href="chapter-11.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 11: Functions in Go</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

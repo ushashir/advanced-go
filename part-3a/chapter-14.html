@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 14: Structs &amp; Methods — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2 · Chapter 14</div>
+        <h1>Structs &amp; Methods — Building Your Own Types</h1>
+        <p class="chapter-intro">Go has no classes. Instead it has structs — custom types that group related data — and methods — functions attached to those types. Together they give you everything classes do, with less ceremony and more clarity.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Defining structs and creating instances</li>
+          <li>Methods — attaching functions to types</li>
+          <li>Value receivers vs pointer receivers — when to use each</li>
+          <li>Embedding — Go's answer to inheritance</li>
+          <li>Struct tags — metadata for encoding (JSON, database)</li>
+        </ul>
+      </div>
+
+      <h2>Defining a Struct</h2>
+      <p>
+        A struct bundles related fields into a named type. Think of it as a blueprint
+        for an object.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">User</span> <span class="kw">struct</span> {
+    ID       <span class="typ">int</span>
+    Name     <span class="typ">string</span>
+    Email    <span class="typ">string</span>
+    Active   <span class="typ">bool</span>
+    CreatedAt <span class="typ">time.Time</span>
+}
+
+<span class="cmt">// Create instances</span>
+u1 := <span class="typ">User</span>{ID: <span class="num">1</span>, Name: <span class="str">"Alice"</span>, Email: <span class="str">"alice@example.com"</span>, Active: <span class="kw">true</span>}
+u2 := <span class="typ">User</span>{Name: <span class="str">"Bob"</span>}  <span class="cmt">// unset fields use zero values</span>
+
+<span class="cmt">// Access and set fields</span>
+fmt.<span class="fn">Println</span>(u1.Name)
+u1.Active = <span class="kw">false</span>
+
+<span class="cmt">// Pointer to a struct</span>
+p := &amp;<span class="typ">User</span>{Name: <span class="str">"Charlie"</span>}
+fmt.<span class="fn">Println</span>(p.Name)  <span class="cmt">// Go auto-dereferences: p.Name is (*p).Name</span></code></pre>
+
+      <h2>Methods</h2>
+      <p>
+        A method is a function with a special first parameter called the <strong>receiver</strong>.
+        The receiver binds the method to a type. In Go, you can add methods to any
+        type you define — not just structs.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">Rectangle</span> <span class="kw">struct</span> {
+    Width, Height <span class="typ">float64</span>
+}
+
+<span class="cmt">// Value receiver — r is a copy</span>
+<span class="kw">func</span> (r <span class="typ">Rectangle</span>) <span class="fn">Area</span>() <span class="typ">float64</span> {
+    <span class="kw">return</span> r.Width * r.Height
+}
+
+<span class="kw">func</span> (r <span class="typ">Rectangle</span>) <span class="fn">Perimeter</span>() <span class="typ">float64</span> {
+    <span class="kw">return</span> <span class="num">2</span> * (r.Width + r.Height)
+}
+
+rect := <span class="typ">Rectangle</span>{Width: <span class="num">5</span>, Height: <span class="num">3</span>}
+fmt.<span class="fn">Println</span>(rect.<span class="fn">Area</span>())      <span class="cmt">// 15</span>
+fmt.<span class="fn">Println</span>(rect.<span class="fn">Perimeter</span>()) <span class="cmt">// 16</span></code></pre>
+
+      <h2>Value Receivers vs Pointer Receivers</h2>
+      <p>
+        A method can have either a value receiver or a pointer receiver. This distinction
+        is one of the most important in Go.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">Counter</span> <span class="kw">struct</span> {
+    count <span class="typ">int</span>
+}
+
+<span class="cmt">// Value receiver — does NOT modify the original</span>
+<span class="kw">func</span> (c <span class="typ">Counter</span>) <span class="fn">Value</span>() <span class="typ">int</span> {
+    <span class="kw">return</span> c.count
+}
+
+<span class="cmt">// Pointer receiver — DOES modify the original</span>
+<span class="kw">func</span> (c *<span class="typ">Counter</span>) <span class="fn">Increment</span>() {
+    c.count++
+}
+
+<span class="kw">func</span> (c *<span class="typ">Counter</span>) <span class="fn">Reset</span>() {
+    c.count = <span class="num">0</span>
+}
+
+c := &amp;<span class="typ">Counter</span>{}
+c.<span class="fn">Increment</span>()
+c.<span class="fn">Increment</span>()
+fmt.<span class="fn">Println</span>(c.<span class="fn">Value</span>()) <span class="cmt">// 2</span></code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 The Rule of Thumb</div>
+        <p>
+          If any method on a type needs a pointer receiver, make all methods pointer
+          receivers for consistency. Mixing value and pointer receivers on the same type
+          leads to confusing interface satisfaction rules.
+        </p>
+      </div>
+
+      <h2>Embedding — Composition Over Inheritance</h2>
+      <p>
+        Go has no inheritance, but it has <strong>embedding</strong>. When you embed a
+        type inside another struct, the outer struct gains all the methods and fields of
+        the embedded type — automatically.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">Animal</span> <span class="kw">struct</span> {
+    Name <span class="typ">string</span>
+}
+
+<span class="kw">func</span> (a <span class="typ">Animal</span>) <span class="fn">Speak</span>() <span class="typ">string</span> {
+    <span class="kw">return</span> a.Name + <span class="str">" speaks"</span>
+}
+
+<span class="kw">type</span> <span class="typ">Dog</span> <span class="kw">struct</span> {
+    <span class="typ">Animal</span>          <span class="cmt">// embedded — not a named field</span>
+    Breed <span class="typ">string</span>
+}
+
+d := <span class="typ">Dog</span>{
+    Animal: <span class="typ">Animal</span>{Name: <span class="str">"Rex"</span>},
+    Breed:  <span class="str">"Labrador"</span>,
+}
+
+fmt.<span class="fn">Println</span>(d.<span class="fn">Speak</span>())  <span class="cmt">// "Rex speaks" — promoted from Animal</span>
+fmt.<span class="fn">Println</span>(d.Name)     <span class="cmt">// "Rex" — field also promoted</span></code></pre>
+
+      <h2>Struct Tags</h2>
+      <p>
+        Struct tags are string metadata attached to struct fields. They are used by
+        packages like <code>encoding/json</code> and database ORMs to control how
+        fields are serialised.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">User</span> <span class="kw">struct</span> {
+    ID    <span class="typ">int</span>    `json:"id"`
+    Name  <span class="typ">string</span> `json:"name"`
+    Email <span class="typ">string</span> `json:"email,omitempty"` <span class="cmt">// omit if empty</span>
+    Pass  <span class="typ">string</span> `json:"-"`              <span class="cmt">// always omit</span>
+}
+
+user := <span class="typ">User</span>{ID: <span class="num">1</span>, Name: <span class="str">"Alice"</span>, Pass: <span class="str">"secret"</span>}
+data, _ := json.<span class="fn">Marshal</span>(user)
+fmt.<span class="fn">Println</span>(<span class="typ">string</span>(data))
+<span class="cmt">// {"id":1,"name":"Alice"}  — Pass is hidden, Email omitted (empty)</span></code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Structs group related fields into a named type — Go's replacement for classes.</li>
+          <li>Methods are functions with a receiver — <code>func (r ReceiverType) MethodName()</code>.</li>
+          <li>Use pointer receivers when the method modifies state or the struct is large.</li>
+          <li>Embedding promotes fields and methods from one type into another — Go's composition model.</li>
+          <li>Struct tags add metadata for JSON encoding, databases, and other libraries.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 14.1 — Build a BankAccount</div>
+          <p>
+            Create a <code>BankAccount</code> struct with a <code>balance float64</code> field.
+            Add methods: <code>Deposit(amount float64)</code>, <code>Withdraw(amount float64) error</code>
+            (return error if insufficient funds), and <code>Balance() float64</code>.
+            Use pointer receivers. Test all three methods.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 14.2 — JSON marshalling</div>
+          <p>
+            Define a <code>Product</code> struct with fields <code>ID</code>, <code>Name</code>,
+            <code>Price</code>, and <code>InternalCode</code>. Use struct tags so that
+            when marshalled to JSON, <code>Price</code> becomes <code>"price_usd"</code>
+            and <code>InternalCode</code> is never included.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 14.3 — Quiz</div>
+          <p>Should a method that modifies the struct's fields use a value receiver or a pointer receiver?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q14-3" placeholder="value or pointer?" />
+            <button onclick="checkAnswer('q14-3','out14-3','pointer','Correct! Only pointer receivers can modify the original struct.')">Check Answer</button>
+            <div class="exercise-output" id="out14-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-13.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 13: Pointers</span>
+        </a>
+        <a href="chapter-15.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 15: Interfaces</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

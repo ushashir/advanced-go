@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part 2 Exercises — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2</div>
+        <h1>Part 2 Exercises</h1>
+        <p class="chapter-intro">These exercises cover Chapters 12–16: packages, pointers, structs, interfaces, and error handling. They will stretch you — that's the point.</p>
+      </div>
+
+      <div class="exercises">
+        <h3>Section A — Structs &amp; Methods</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.1 — Library system</div>
+          <p>
+            Build a simple library system. Define a <code>Book</code> struct with
+            <code>Title</code>, <code>Author</code>, <code>ISBN</code>, and <code>Available bool</code>.
+            Add methods: <code>Checkout()</code>, <code>Return()</code>, and <code>String() string</code>.
+            Store books in a slice. Write functions to search by title or author.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.2 — Embedding</div>
+          <p>
+            Create an <code>Animal</code> struct with a <code>Name</code> and an
+            <code>Age</code> field, plus an <code>Info() string</code> method.
+            Embed it in a <code>Dog</code> struct that adds a <code>Breed</code> field
+            and overrides <code>Info()</code> to include the breed.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section B — Interfaces</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.1 — Payment processor</div>
+          <p>
+            Define a <code>PaymentProcessor</code> interface with methods
+            <code>Charge(amount float64) error</code> and <code>Refund(amount float64) error</code>.
+            Implement it for two types: <code>StripeProcessor</code> and <code>PaystackProcessor</code>.
+            Write a function that takes any <code>PaymentProcessor</code> and processes a payment.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.2 — Sort interface</div>
+          <p>
+            Go's <code>sort.Interface</code> requires three methods: <code>Len() int</code>,
+            <code>Less(i, j int) bool</code>, and <code>Swap(i, j int)</code>. Implement
+            this interface on a <code>[]Person</code> slice where <code>Person</code> has
+            <code>Name</code> and <code>Age</code> fields, and sort by age.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section C — Error Handling</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.1 — Sentinel errors</div>
+          <p>
+            Define package-level sentinel errors:
+            <code>var ErrNotFound = errors.New("not found")</code> and
+            <code>var ErrPermission = errors.New("permission denied")</code>.
+            Write a function that returns one of these, and a caller that uses
+            <code>errors.Is</code> to handle each case differently.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.2 — Error chain</div>
+          <p>
+            Write a three-level call stack: <code>storage.Get</code> → <code>repository.Find</code>
+            → <code>service.GetUser</code>. Each layer wraps the error from the layer below.
+            In main, print the full error and use <code>errors.Is</code> to detect
+            the original cause.
+          </p>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-16.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 16: Error Handling</span>
+        </a>
+        <a href="../part-3b/chapter-17.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 17: Goroutines</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

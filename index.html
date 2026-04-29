@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html">
+        <div class="book-title">Advanced Go for Newbies</div>
+        <div class="book-subtitle">A beginner-friendly guide</div>
+      </a>
+    </div>
+    <nav>
+      <div class="nav-part">
+        <a href="index.html">📖 Table of Contents</a>
+        <a href="introduction.html">Introduction</a>
+        <a href="about-author.html">About the Author</a>
+      </div>
+      <div class="nav-part">
+        <div class="nav-part-title">Part 2 — Introduction to Go</div>
+        <a href="part-2/chapter-6.html">Ch 6 · History of Go</a>
+        <a href="part-2/chapter-7.html">Ch 7 · Design Philosophy</a>
+        <a href="part-2/chapter-8.html">Ch 8 · Data Types</a>
+        <a href="part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a>
+        <a href="part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a>
+        <a href="part-2/chapter-11.html">Ch 11 · Functions</a>
+        <a href="part-2/exercises.html">Part 2 Exercises</a>
+      </div>
+      <div class="nav-part">
+        <div class="nav-part-title">Part 3A — Advanced Go: Foundations</div>
+        <a href="part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a>
+        <a href="part-3a/chapter-13.html">Ch 13 · Pointers</a>
+        <a href="part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a>
+        <a href="part-3a/chapter-15.html">Ch 15 · Interfaces</a>
+        <a href="part-3a/chapter-16.html">Ch 16 · Error Handling</a>
+        <a href="part-3a/exercises.html">Part 3A Exercises</a>
+      </div>
+      <div class="nav-part">
+        <div class="nav-part-title">Part 3B — Advanced Go: Concurrency</div>
+        <a href="part-3b/chapter-17.html">Ch 17 · Goroutines</a>
+        <a href="part-3b/chapter-18.html">Ch 18 · Channels</a>
+        <a href="part-3b/chapter-19.html">Ch 19 · Select</a>
+        <a href="part-3b/chapter-20.html">Ch 20 · The sync Package</a>
+        <a href="part-3b/chapter-21.html">Ch 21 · Context</a>
+        <a href="part-3b/chapter-22.html">Ch 22 · Race Conditions</a>
+        <a href="part-3b/exercises.html">Part 3B Exercises</a>
+      </div>
+      <div class="nav-part">
+        <div class="nav-part-title">Part 4 — The Go Ecosystem</div>
+        <a href="part-4/chapter-23.html">Ch 23 · The Standard Library</a>
+        <a href="part-4/chapter-24.html">Ch 24 · Testing in Go</a>
+        <a href="part-4/chapter-25.html">Ch 25 · HTTP Servers</a>
+        <a href="part-4/chapter-26.html">Ch 26 · Database Access</a>
+        <a href="part-4/chapter-27.html">Ch 27 · Go Modules</a>
+        <a href="part-4/chapter-28.html">Ch 28 · Frameworks &amp; Gin</a>
+        <a href="part-4/exercises.html">Part 4 Exercises</a>
+      </div>
+      <div class="nav-part">
+        <div class="nav-part-title">Part 5 — Conclusion</div>
+        <a href="part-5/chapter-29.html">Ch 29 · The Future of Go</a>
+        <a href="part-5/chapter-30.html">Ch 30 · Go Communities</a>
+        <a href="part-5/conclusion.html">Conclusion</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="hero">
+        <div class="badge">First Edition · 2025</div>
+        <h1>Advanced Go<br>for Newbies</h1>
+        <p>A friendly journey from "What is a computer?" all the way to goroutines, channels, and the concurrency model — explained like you're five.</p>
+        <p style="margin-top:1rem;font-size:0.875rem;color:rgba(255,255,255,0.65);">
+          By <a href="about-author.html" style="color:rgba(255,255,255,0.9);font-weight:600;">Ushahemba Shir</a>
+          · Backend Engineer · Lagos, Nigeria
+        </p>
+      </div>
+
+      <h2>About This Book</h2>
+      <p>
+        This book puts two opposites in the same title — <em>Advanced</em> and <em>Newbies</em>.
+        That tension is entirely the point. Advanced Go concepts are not hard because they
+        are complicated. They are hard because most resources that explain them have forgotten
+        what it felt like to not understand them.
+      </p>
+      <p>
+        Go is one of the most beautifully designed programming languages ever created. It was
+        built by engineers who were frustrated — frustrated by slow compile times, by messy
+        dependency management, by the sheer complexity of writing concurrent code in other languages.
+        Their answer was a language with almost nothing in it. No classes. No generics for most
+        of its history. No magic. Just clarity, speed, and goroutines.
+      </p>
+      <p>
+        This book explains Go the same way Go was designed: with honesty and directness.
+        If something can be explained with a real-world analogy, it will be. If code helps,
+        there will be code. Nothing will be dressed up as more complex than it really is.
+      </p>
+
+      <h2>Who Is This Book For?</h2>
+      <ul>
+        <li>Complete beginners who have never written a line of code</li>
+        <li>JavaScript or Python developers wanting to add Go to their toolkit</li>
+        <li>Backend engineers who keep hearing about Go's performance and want to understand why</li>
+        <li>Anyone who has tried to learn concurrency and felt lost</li>
+      </ul>
+
+      <h2>How to Use This Book</h2>
+      <p>
+        Read it from cover to cover, or jump to any chapter that interests you. Each chapter
+        is self-contained with real-world analogies, code examples, and exercises. If you
+        are completely new to computers, start at Chapter 1. If you already know another
+        programming language, start at Chapter 6.
+      </p>
+      <p>
+        This book exists as a printable textbook (use your browser's print function on any
+        chapter) and as the interactive website you are reading now.
+      </p>
+
+      <h2>Full Table of Contents</h2>
+
+      <h3>Introduction</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Intro</span><a href="introduction.html">Why This Book Exists</a></li>
+        <li><span class="ch-num">Author</span><a href="about-author.html">About Ushahemba Shir</a></li>
+      </ul>
+
+      <h3>Part 1 — Introduction to Go</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Ch 6</span><a href="part-2/chapter-6.html">The History of Go</a></li>
+        <li><span class="ch-num">Ch 7</span><a href="part-2/chapter-7.html">Go's Design Philosophy — Less is More</a></li>
+        <li><span class="ch-num">Ch 8</span><a href="part-2/chapter-8.html">Data Types in Go</a></li>
+        <li><span class="ch-num">Ch 9</span><a href="part-2/chapter-9.html">Variables, Constants &amp; Zero Values</a></li>
+        <li><span class="ch-num">Ch 10</span><a href="part-2/chapter-10.html">Arrays, Slices &amp; Maps</a></li>
+        <li><span class="ch-num">Ch 11</span><a href="part-2/chapter-11.html">Functions in Go</a></li>
+        <li><span class="ch-num"></span><a href="part-2/exercises.html">Part 2 Exercises</a></li>
+      </ul>
+
+      <h3>Part 3A — Advanced Go: Foundations</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Ch 12</span><a href="part-3a/chapter-12.html">Packages &amp; Modules — Go's Organisation System</a></li>
+        <li><span class="ch-num">Ch 13</span><a href="part-3a/chapter-13.html">Pointers — The Address Book</a></li>
+        <li><span class="ch-num">Ch 14</span><a href="part-3a/chapter-14.html">Structs &amp; Methods — Building Your Own Types</a></li>
+        <li><span class="ch-num">Ch 15</span><a href="part-3a/chapter-15.html">Interfaces — The Contract</a></li>
+        <li><span class="ch-num">Ch 16</span><a href="part-3a/chapter-16.html">Error Handling — The Go Way</a></li>
+        <li><span class="ch-num"></span><a href="part-3a/exercises.html">Part 3A Exercises</a></li>
+      </ul>
+
+      <h3>Part 3B — Advanced Go: Concurrency</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Ch 17</span><a href="part-3b/chapter-17.html">Goroutines — Lightweight Threads</a></li>
+        <li><span class="ch-num">Ch 18</span><a href="part-3b/chapter-18.html">Channels — The Telephone Line</a></li>
+        <li><span class="ch-num">Ch 19</span><a href="part-3b/chapter-19.html">Select — The Switchboard</a></li>
+        <li><span class="ch-num">Ch 20</span><a href="part-3b/chapter-20.html">The sync Package — Traffic Control</a></li>
+        <li><span class="ch-num">Ch 21</span><a href="part-3b/chapter-21.html">Context — The Cancellation Signal</a></li>
+        <li><span class="ch-num">Ch 22</span><a href="part-3b/chapter-22.html">Race Conditions &amp; the Race Detector</a></li>
+        <li><span class="ch-num"></span><a href="part-3b/exercises.html">Part 3B Exercises</a></li>
+      </ul>
+
+      <h3>Part 4 — The Go Ecosystem</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Ch 23</span><a href="part-4/chapter-23.html">The Standard Library — The Toolbox That Comes in the Box</a></li>
+        <li><span class="ch-num">Ch 24</span><a href="part-4/chapter-24.html">Testing in Go — Writing Confidence</a></li>
+        <li><span class="ch-num">Ch 25</span><a href="part-4/chapter-25.html">HTTP Servers with net/http</a></li>
+        <li><span class="ch-num">Ch 26</span><a href="part-4/chapter-26.html">Database Access — Talking to Postgres</a></li>
+        <li><span class="ch-num">Ch 27</span><a href="part-4/chapter-27.html">Go Modules &amp; Dependency Management</a></li>
+        <li><span class="ch-num">Ch 28</span><a href="part-4/chapter-28.html">Frameworks — Gin &amp; the Ecosystem</a></li>
+        <li><span class="ch-num"></span><a href="part-4/exercises.html">Part 4 Exercises</a></li>
+      </ul>
+
+      <h3>Part 5 — Conclusion</h3>
+      <ul class="toc-list">
+        <li><span class="ch-num">Ch 29</span><a href="part-5/chapter-29.html">The Future of Go</a></li>
+        <li><span class="ch-num">Ch 30</span><a href="part-5/chapter-30.html">Go Communities</a></li>
+        <li><span class="ch-num"></span><a href="part-5/conclusion.html">Conclusion</a></li>
+      </ul>
+
+      <div class="chapter-nav">
+        <div></div>
+        <a href="introduction.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Introduction</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="auth.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

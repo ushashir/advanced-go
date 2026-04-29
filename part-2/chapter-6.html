@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 6: The History of Go — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 6</div>
+        <h1>The History of Go</h1>
+        <p class="chapter-intro">Every programming language is an opinion about what programming should feel like. Go is a very strong opinion — and understanding where it came from explains everything about why it works the way it does.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Why Go was created and the problem it was solving</li>
+          <li>Who built Go and what they had already built before it</li>
+          <li>The key moments in Go's timeline from 2007 to today</li>
+          <li>Why Go's simplicity is a design choice, not an accident</li>
+        </ul>
+      </div>
+
+      <h2>The Problem: Waiting for C++ to Compile</h2>
+      <p>
+        In 2007, three engineers at Google were sitting around waiting for a very large
+        C++ codebase to compile. The build took about 45 minutes. This was not unusual —
+        large C++ projects at Google routinely took hours to compile from scratch. While
+        they waited, they started talking.
+      </p>
+      <p>
+        The three engineers were <strong>Robert Griesemer</strong>, <strong>Rob Pike</strong>,
+        and <strong>Ken Thompson</strong>. If those last two names sound familiar, they should:
+        Rob Pike and Ken Thompson were two of the original creators of Unix at Bell Labs in
+        the 1970s. Ken Thompson also co-invented the C programming language. These were not
+        junior developers frustrated with their tools. These were the people who <em>built</em>
+        the tools everyone else was frustrated with.
+      </p>
+      <p>
+        They were frustrated too. They wanted something new.
+      </p>
+
+      <div class="box fun-fact">
+        <div class="box-title">🎉 Fun Fact</div>
+        <p>
+          Go was officially designed on a whiteboard while waiting for a 45-minute C++
+          build to finish. Rob Pike has said the language was sketched out that afternoon,
+          and what they designed that day is largely what Go still is today. Sometimes
+          the best software starts with boredom and a whiteboard marker.
+        </p>
+      </div>
+
+      <h2>What Was Wrong With Everything Else?</h2>
+      <p>
+        Google's engineers were not lazy or easily frustrated. They had specific, concrete
+        complaints about the languages available to them:
+      </p>
+      <ul>
+        <li>
+          <strong>C and C++</strong> were fast but took enormous time to compile, had
+          complex build systems, and made it terrifyingly easy to cause memory bugs.
+        </li>
+        <li>
+          <strong>Java</strong> had a huge runtime, required verbose boilerplate for everything,
+          and its concurrency model (threads + synchronized) was difficult to reason about.
+        </li>
+        <li>
+          <strong>Python</strong> was expressive and readable but too slow for systems software,
+          and its dynamic typing made large codebases difficult to maintain.
+        </li>
+      </ul>
+      <p>
+        They wanted the performance of C, the readability of Python, the deployment simplicity
+        of a compiled binary, and a concurrency model that did not require a PhD in threading
+        to get right. And they wanted all of this to <em>compile in seconds, not minutes.</em>
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🏗️ The Architecture Analogy</div>
+        <p>
+          Imagine you are designing a new city. You have studied existing cities — the
+          beautiful but chaotic layout of old European capitals, the rigid grid of
+          modern American cities, the organic growth of Lagos. Each one has advantages
+          and frustrating limitations. Go is the city designed by people who had lived
+          in all the others. They kept only the parts that actually worked.
+        </p>
+      </div>
+
+      <h2>The Timeline</h2>
+
+      <table>
+        <thead>
+          <tr><th>Year</th><th>Event</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>2007</strong></td><td>Go is conceived at Google by Griesemer, Pike, and Thompson on a whiteboard</td></tr>
+          <tr><td><strong>2009</strong></td><td>Go is announced publicly as an open-source project on November 10</td></tr>
+          <tr><td><strong>2012</strong></td><td>Go 1.0 is released — the first stable, production-ready version</td></tr>
+          <tr><td><strong>2013</strong></td><td>Docker is written in Go, putting the language on the map for infrastructure</td></tr>
+          <tr><td><strong>2014</strong></td><td>Kubernetes (also Go) is open-sourced by Google</td></tr>
+          <tr><td><strong>2018</strong></td><td>Go modules are introduced, solving dependency management</td></tr>
+          <tr><td><strong>2022</strong></td><td>Go 1.18 adds generics — the most requested feature in the language's history</td></tr>
+          <tr><td><strong>2024+</strong></td><td>Go continues annual releases, used by millions of developers worldwide</td></tr>
+        </tbody>
+      </table>
+
+      <h2>November 10 — Go's Birthday</h2>
+      <p>
+        Go was open-sourced on November 10, 2009. The Go community celebrates this date
+        as "Gopher Day" every year. The mascot — the Gopher — was designed by illustrator
+        <strong>Renée French</strong>, who also happens to be Rob Pike's wife. The cartoon
+        gopher has become one of the most recognisable mascots in the programming world.
+        You will see it everywhere once you start looking.
+      </p>
+
+      <h2>Go 1.0 and the Stability Promise</h2>
+      <p>
+        Go 1.0 was released in March 2012. Along with it came an extraordinary promise:
+        any code written for Go 1.0 would continue to compile and run correctly on every
+        future version of Go 1.x. Forever.
+      </p>
+      <p>
+        This was not a trivial commitment. It meant the Go team could not fix design
+        mistakes they had made — they had to live with them. But it also meant that
+        companies could adopt Go with confidence that their code would not break when
+        they upgraded. For a language used in production infrastructure, this promise
+        is enormously valuable.
+      </p>
+      <p>
+        Go 1 was released in 2012. In 2024, code written for Go 1.0 still compiles
+        on the latest Go version. The promise has held.
+      </p>
+
+      <div class="box key-term">
+        <div class="box-title">📚 Key Terms</div>
+        <p><strong>Compiled language:</strong> A language where source code is converted to machine code before running (Go, C, C++). Fast to execute.</p>
+        <p><strong>Interpreted language:</strong> A language where source code is read and executed line by line at runtime (Python, JavaScript without a JIT). More flexible, often slower.</p>
+        <p><strong>Garbage collection:</strong> Automatic memory management — the runtime finds and frees memory you are no longer using. Go has a GC; C does not.</p>
+        <p><strong>Goroutine:</strong> Go's lightweight concurrency primitive — like a thread, but far cheaper to create. More in Chapter 17.</p>
+      </div>
+
+      <h2>Why Go Spread So Quickly</h2>
+      <p>
+        Go became successful not just because of its technical merits, but because of
+        timing and tooling. The language arrived exactly when cloud computing was taking
+        off. Teams needed to build reliable, high-performance networked services quickly.
+        Go's fast compilation, straightforward deployment (a single static binary with
+        no runtime dependencies), and first-class concurrency made it ideal.
+      </p>
+      <p>
+        Docker (2013) and Kubernetes (2014) are the two most important pieces of
+        infrastructure software of the past decade. Both are written in Go. That
+        is not a coincidence — it is proof of concept.
+      </p>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Go was designed in 2007 at Google by Griesemer, Pike, and Thompson — the same people who built Unix and C.</li>
+          <li>It was created to solve real problems: slow C++ compilation, complex concurrency, and poor tooling.</li>
+          <li>Go 1.0 launched in 2012 with a backwards-compatibility promise that still holds today.</li>
+          <li>Docker and Kubernetes — the two most important cloud tools — are both written in Go.</li>
+          <li>Go's simplicity is intentional. Every missing feature was left out on purpose.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 6.1 — Quiz</div>
+          <p>Which year was Go first released to the public as an open-source project?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q6-1" placeholder="Type the year..." />
+            <button onclick="checkAnswer('q6-1','out6-1','2009','Go was open-sourced on November 10, 2009.')">Check Answer</button>
+            <div class="exercise-output" id="out6-1"></div>
+          </div>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 6.2 — Think it through</div>
+          <p>
+            Go deliberately left out features that other languages have — like classes, inheritance,
+            and (until recently) generics. Based on what you know of Go's origin story, why do you think
+            the designers made this choice? What problem were they actually trying to solve?
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 6.3 — Quiz</div>
+          <p>Name one major piece of infrastructure software written in Go.</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q6-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q6-3','out6-3',['docker','kubernetes','terraform','prometheus','cockroachdb'],'Good answer! Go powers most of the modern cloud infrastructure stack.')">Check Answer</button>
+            <div class="exercise-output" id="out6-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="../introduction.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Introduction</span>
+        </a>
+        <a href="chapter-7.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 7: Go's Design Philosophy</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

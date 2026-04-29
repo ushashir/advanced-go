@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 12: Packages &amp; Modules — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2 · Chapter 12</div>
+        <h1>Packages &amp; Modules — Go's Organisation System</h1>
+        <p class="chapter-intro">Go organises code into packages and groups packages into modules. Understanding this system is essential before you can build anything beyond a single file.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>What a package is and how Go uses them</li>
+          <li>Exported vs unexported identifiers (capitalisation matters)</li>
+          <li>What a module is and how <code>go.mod</code> works</li>
+          <li>Importing standard library and third-party packages</li>
+          <li>The <code>init()</code> function</li>
+        </ul>
+      </div>
+
+      <h2>What is a Package?</h2>
+      <p>
+        A package is a directory of Go source files. Every file in the same directory
+        must have the same <code>package</code> declaration. All code in a package can
+        access all other code in the same package — there is no file-level visibility.
+      </p>
+      <pre><code><span class="cmt">// File: mathutils/arithmetic.go</span>
+<span class="kw">package</span> mathutils
+
+<span class="kw">func</span> <span class="fn">Add</span>(a, b <span class="typ">int</span>) <span class="typ">int</span> {  <span class="cmt">// uppercase A — exported, visible outside package</span>
+    <span class="kw">return</span> a + b
+}
+
+<span class="kw">func</span> <span class="fn">helper</span>() <span class="typ">int</span> {       <span class="cmt">// lowercase h — unexported, package-private</span>
+    <span class="kw">return</span> <span class="num">42</span>
+}</code></pre>
+
+      <div class="box analogy">
+        <div class="box-title">🏢 The Office Building Analogy</div>
+        <p>
+          A package is like an office in a building. Everything inside the office is
+          accessible to everyone who works there. The offices with <strong>capital letters</strong>
+          on their doors are open to visitors from other floors (exported). The ones with
+          lowercase names are staff-only (unexported). You cannot visit a lowercase room
+          from another floor — the building won't let you.
+        </p>
+      </div>
+
+      <h2>Exported vs Unexported</h2>
+      <p>
+        In Go, there are no <code>public</code>, <code>private</code>, or <code>protected</code>
+        keywords. Visibility is determined entirely by capitalisation:
+      </p>
+      <ul>
+        <li><strong>Uppercase first letter</strong> — exported (visible outside the package)</li>
+        <li><strong>Lowercase first letter</strong> — unexported (package-private)</li>
+      </ul>
+      <p>
+        This applies to functions, types, variables, constants, struct fields — everything.
+        It is one of Go's most elegant design decisions: the same naming you would use
+        for readability becomes the access control mechanism.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">User</span> <span class="kw">struct</span> {
+    Name     <span class="typ">string</span>  <span class="cmt">// exported — accessible outside this package</span>
+    Email    <span class="typ">string</span>  <span class="cmt">// exported</span>
+    password <span class="typ">string</span>  <span class="cmt">// unexported — package-private only</span>
+}</code></pre>
+
+      <h2>What is a Module?</h2>
+      <p>
+        A module is a collection of related packages, identified by a module path.
+        Every Go project should be a module. You initialise one with:
+      </p>
+      <pre><code>go mod init github.com/yourname/yourproject</code></pre>
+      <p>This creates a <code>go.mod</code> file:</p>
+      <pre><code>module github.com/yourname/yourproject
+
+go <span class="num">1.22</span></code></pre>
+      <p>
+        The module path does not have to be a real GitHub URL — it just needs to be
+        unique. But using your GitHub URL is the convention because it prevents naming
+        conflicts when your code is shared.
+      </p>
+
+      <h2>Importing Packages</h2>
+      <pre><code><span class="kw">import</span> (
+    <span class="str">"fmt"</span>             <span class="cmt">// standard library</span>
+    <span class="str">"strings"</span>         <span class="cmt">// standard library</span>
+    <span class="str">"net/http"</span>        <span class="cmt">// standard library — subdirectory</span>
+
+    <span class="str">"github.com/gin-gonic/gin"</span>  <span class="cmt">// third-party package</span>
+)</code></pre>
+      <p>
+        Standard library packages use short names. Third-party packages use their full
+        module path. Remember: if you import a package and don't use it, the code
+        will not compile.
+      </p>
+
+      <h3>Import aliases</h3>
+      <pre><code><span class="kw">import</span> (
+    myfmt <span class="str">"fmt"</span>        <span class="cmt">// alias — use myfmt.Println instead of fmt.Println</span>
+    _ <span class="str">"image/png"</span>     <span class="cmt">// blank import — runs init() but doesn't expose identifiers</span>
+)</code></pre>
+
+      <h2>The init() Function</h2>
+      <p>
+        Each package can define a special <code>init()</code> function. It runs automatically
+        when the package is first imported — before <code>main()</code> starts. You cannot
+        call <code>init()</code> directly.
+      </p>
+      <pre><code><span class="kw">package</span> database
+
+<span class="kw">var</span> db *<span class="typ">DB</span>
+
+<span class="kw">func</span> <span class="fn">init</span>() {
+    <span class="cmt">// Connect to the database when the package is loaded</span>
+    db, _ = <span class="fn">connect</span>(<span class="str">"postgres://localhost/mydb"</span>)
+}</code></pre>
+
+      <div class="box warning">
+        <div class="box-title">⚠️ Use init() sparingly</div>
+        <p>
+          <code>init()</code> is useful for registering drivers or setting up side effects,
+          but overusing it creates hidden dependencies that are hard to test and reason
+          about. Prefer explicit initialisation in <code>main()</code> where possible.
+        </p>
+      </div>
+
+      <h2>A Simple Multi-Package Project</h2>
+      <pre><code><span class="cmt">// Structure:</span>
+<span class="cmt">// myapp/</span>
+<span class="cmt">//   go.mod</span>
+<span class="cmt">//   main.go</span>
+<span class="cmt">//   greet/</span>
+<span class="cmt">//     greet.go</span>
+
+<span class="cmt">// greet/greet.go</span>
+<span class="kw">package</span> greet
+
+<span class="kw">import</span> <span class="str">"fmt"</span>
+
+<span class="kw">func</span> <span class="fn">Hello</span>(name <span class="typ">string</span>) {
+    fmt.<span class="fn">Printf</span>(<span class="str">"Hello, %s!\n"</span>, name)
+}
+
+<span class="cmt">// main.go</span>
+<span class="kw">package</span> main
+
+<span class="kw">import</span> <span class="str">"github.com/yourname/myapp/greet"</span>
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    greet.<span class="fn">Hello</span>(<span class="str">"Gopher"</span>)
+}</code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>A package is a directory of Go files — all sharing the same <code>package</code> name.</li>
+          <li>Capitalised names are exported (public); lowercase names are unexported (private).</li>
+          <li>A module is a collection of packages defined by <code>go.mod</code>.</li>
+          <li>Import standard library packages by name; third-party packages by their full module path.</li>
+          <li><code>init()</code> runs automatically when a package is imported — use it sparingly.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 12.1 — Create a module</div>
+          <p>
+            Create a new directory, run <code>go mod init yourname/hello</code>, write a
+            <code>main.go</code> with a <code>main</code> function, and run it.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 12.2 — Create a package</div>
+          <p>
+            Inside your module, create a subdirectory called <code>math</code>.
+            Write a file <code>math/math.go</code> with an exported <code>Square(n int) int</code>
+            function. Import and call it from <code>main.go</code>.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 12.3 — Quiz</div>
+          <p>How does Go determine whether a function is exported or unexported?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q12-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q12-3','out12-3',['capitalisation','capitalization','first letter','uppercase'],'Correct! Uppercase first letter = exported. Lowercase = unexported.')">Check Answer</button>
+            <div class="exercise-output" id="out12-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="../part-2/exercises.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Part 1 Exercises</span>
+        </a>
+        <a href="chapter-13.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 13: Pointers</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

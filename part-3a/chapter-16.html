@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 16: Error Handling — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2 · Chapter 16</div>
+        <h1>Error Handling — The Go Way</h1>
+        <p class="chapter-intro">Go's approach to errors is one of its most controversial design decisions — and one of its wisest. Errors are values, not exceptions. This simple change has profound consequences for how you write reliable software.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>The <code>error</code> interface — the foundation of all error handling</li>
+          <li>Creating errors with <code>errors.New</code> and <code>fmt.Errorf</code></li>
+          <li>Wrapping errors with <code>%w</code> and unwrapping with <code>errors.Is</code>/<code>errors.As</code></li>
+          <li>Custom error types for richer error information</li>
+          <li>panic and recover — when and how to use them</li>
+        </ul>
+      </div>
+
+      <h2>Errors Are Values, Not Exceptions</h2>
+      <p>
+        In languages like Java and Python, errors (exceptions) are thrown and caught —
+        they jump out of the normal flow of the program and land in a special handler.
+        In Go, errors are just return values. They are passed back from functions like
+        any other result.
+      </p>
+      <pre><code><span class="cmt">// The error interface has exactly one method</span>
+<span class="kw">type</span> <span class="typ">error</span> <span class="kw">interface</span> {
+    <span class="fn">Error</span>() <span class="typ">string</span>
+}
+
+<span class="cmt">// Every function that can fail returns (result, error)</span>
+<span class="kw">func</span> <span class="fn">openFile</span>(path <span class="typ">string</span>) (*<span class="typ">os.File</span>, <span class="typ">error</span>) {
+    file, err := os.<span class="fn">Open</span>(path)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> <span class="kw">nil</span>, err
+    }
+    <span class="kw">return</span> file, <span class="kw">nil</span>
+}</code></pre>
+
+      <div class="box analogy">
+        <div class="box-title">📬 The Post Office Analogy</div>
+        <p>
+          In exception-based languages, errors are like fire alarms — they interrupt
+          everything and require a special response team. In Go, errors are like delivery
+          slips. The delivery person hands you the slip and says "I couldn't deliver this,
+          here's why." You read the slip, decide what to do about it, and carry on.
+          Nothing interrupts. Nothing jumps. You are always in control.
+        </p>
+      </div>
+
+      <h2>Creating Errors</h2>
+      <pre><code><span class="kw">import</span> (
+    <span class="str">"errors"</span>
+    <span class="str">"fmt"</span>
+)
+
+<span class="cmt">// Simple error string</span>
+err1 := errors.<span class="fn">New</span>(<span class="str">"something went wrong"</span>)
+
+<span class="cmt">// Formatted error</span>
+id := <span class="num">42</span>
+err2 := fmt.<span class="fn">Errorf</span>(<span class="str">"user %d not found"</span>, id)</code></pre>
+
+      <h2>Wrapping Errors — The Error Chain</h2>
+      <p>
+        When you return an error from a function, you often want to add context without
+        losing the original error. Use <code>fmt.Errorf</code> with the <code>%w</code> verb to wrap:
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">getUser</span>(id <span class="typ">int</span>) (*<span class="typ">User</span>, <span class="typ">error</span>) {
+    user, err := db.<span class="fn">Find</span>(id)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        <span class="kw">return</span> <span class="kw">nil</span>, fmt.<span class="fn">Errorf</span>(<span class="str">"getUser(%d): %w"</span>, id, err)
+    }
+    <span class="kw">return</span> user, <span class="kw">nil</span>
+}
+
+<span class="cmt">// errors.Is checks if an error (or any wrapped error) matches</span>
+<span class="kw">if</span> errors.<span class="fn">Is</span>(err, sql.<span class="var">ErrNoRows</span>) {
+    <span class="cmt">// handle not found</span>
+}
+
+<span class="cmt">// errors.As extracts a specific error type from the chain</span>
+<span class="kw">var</span> pgErr *<span class="typ">pgconn.PgError</span>
+<span class="kw">if</span> errors.<span class="fn">As</span>(err, &amp;pgErr) {
+    fmt.<span class="fn">Println</span>(<span class="str">"Postgres code:"</span>, pgErr.Code)
+}</code></pre>
+
+      <h2>Custom Error Types</h2>
+      <p>
+        Sometimes a string is not enough. Create a custom error type to carry
+        structured information about what went wrong.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">ValidationError</span> <span class="kw">struct</span> {
+    Field   <span class="typ">string</span>
+    Message <span class="typ">string</span>
+}
+
+<span class="kw">func</span> (e *<span class="typ">ValidationError</span>) <span class="fn">Error</span>() <span class="typ">string</span> {
+    <span class="kw">return</span> fmt.<span class="fn">Sprintf</span>(<span class="str">"validation error on field '%s': %s"</span>, e.Field, e.Message)
+}
+
+<span class="kw">func</span> <span class="fn">validateAge</span>(age <span class="typ">int</span>) <span class="typ">error</span> {
+    <span class="kw">if</span> age &lt; <span class="num">0</span> || age &gt; <span class="num">150</span> {
+        <span class="kw">return</span> &amp;<span class="typ">ValidationError</span>{Field: <span class="str">"age"</span>, Message: <span class="str">"must be between 0 and 150"</span>}
+    }
+    <span class="kw">return</span> <span class="kw">nil</span>
+}
+
+err := <span class="fn">validateAge</span>(-<span class="num">5</span>)
+<span class="kw">var</span> ve *<span class="typ">ValidationError</span>
+<span class="kw">if</span> errors.<span class="fn">As</span>(err, &amp;ve) {
+    fmt.<span class="fn">Println</span>(<span class="str">"Bad field:"</span>, ve.Field)
+}</code></pre>
+
+      <h2>The Standard Pattern</h2>
+      <p>
+        The standard Go error handling pattern appears constantly. Master this and
+        you will read and write Go code fluently:
+      </p>
+      <pre><code>result, err := <span class="fn">doSomething</span>()
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    <span class="kw">return</span> fmt.<span class="fn">Errorf</span>(<span class="str">"context: %w"</span>, err)
+}
+<span class="cmt">// use result</span></code></pre>
+
+      <h2>panic and recover</h2>
+      <p>
+        <code>panic</code> stops normal execution and starts unwinding the stack.
+        <code>recover</code> can catch a panic inside a deferred function.
+        These are Go's equivalent of exceptions — but they are only for truly
+        unrecoverable situations: index out of bounds, nil pointer dereference,
+        programmer errors. Never use panic for ordinary error handling.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">safeDiv</span>(a, b <span class="typ">int</span>) (result <span class="typ">int</span>, err <span class="typ">error</span>) {
+    <span class="kw">defer</span> <span class="kw">func</span>() {
+        <span class="kw">if</span> r := <span class="fn">recover</span>(); r != <span class="kw">nil</span> {
+            err = fmt.<span class="fn">Errorf</span>(<span class="str">"recovered from panic: %v"</span>, r)
+        }
+    }()
+    <span class="kw">return</span> a / b, <span class="kw">nil</span>  <span class="cmt">// panics if b == 0</span>
+}
+
+res, err := <span class="fn">safeDiv</span>(<span class="num">10</span>, <span class="num">0</span>)
+fmt.<span class="fn">Println</span>(res, err) <span class="cmt">// 0 recovered from panic: runtime error: integer divide by zero</span></code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>The <code>error</code> interface has one method: <code>Error() string</code>.</li>
+          <li>Return errors as values — check with <code>if err != nil</code>.</li>
+          <li>Use <code>fmt.Errorf("context: %w", err)</code> to wrap errors with context.</li>
+          <li>Use <code>errors.Is</code> and <code>errors.As</code> to inspect error chains.</li>
+          <li>Create custom error types when you need structured error information.</li>
+          <li>Reserve <code>panic</code>/<code>recover</code> for programming errors, not expected failures.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 16.1 — Error wrapping</div>
+          <p>
+            Write a function <code>readConfig(path string) (map[string]string, error)</code>
+            that opens a file, reads it, and returns a configuration map. At each point
+            of failure, wrap the error with context about where it failed.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 16.2 — Custom error type</div>
+          <p>
+            Create a <code>NotFoundError</code> struct with an <code>ID int</code> field
+            and implement the <code>error</code> interface. Write a function that returns
+            this error, then use <code>errors.As</code> to extract the ID from the error.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 16.3 — Quiz</div>
+          <p>What verb in <code>fmt.Errorf</code> wraps an error so it can be unwrapped later?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q16-3" placeholder="Type the verb..." />
+            <button onclick="checkAnswerMulti('q16-3','out16-3',['%w','w','%w verb'],'Correct! %w wraps an error, making it accessible via errors.Is and errors.As.')">Check Answer</button>
+            <div class="exercise-output" id="out16-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-15.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 15: Interfaces</span>
+        </a>
+        <a href="exercises.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Part 2 Exercises</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

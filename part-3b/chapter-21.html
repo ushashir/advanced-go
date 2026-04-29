@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 21: Context — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="chapter-17.html">Ch 17 · Goroutines</a><a href="chapter-18.html">Ch 18 · Channels</a><a href="chapter-19.html">Ch 19 · Select</a><a href="chapter-20.html">Ch 20 · sync Package</a><a href="chapter-21.html">Ch 21 · Context</a><a href="chapter-22.html">Ch 22 · Race Conditions</a><a href="exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3b">Part 3 · Chapter 21</div>
+        <h1>Context — The Cancellation Signal</h1>
+        <p class="chapter-intro">Real programs don't run forever. An HTTP request gets cancelled when the user closes the browser. A database query needs a timeout. A batch job needs a shutdown signal. Go's <code>context</code> package gives you a standard, propagating way to carry all of this through your call chain.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li><code>context.Background()</code> and <code>context.TODO()</code> — the root contexts</li>
+          <li><code>context.WithCancel()</code> — manual cancellation</li>
+          <li><code>context.WithTimeout()</code> and <code>context.WithDeadline()</code> — time-bounded contexts</li>
+          <li>Passing context as the first parameter through a call chain</li>
+          <li>Listening on <code>ctx.Done()</code> in goroutines</li>
+          <li><code>context.WithValue()</code> — carrying request-scoped data</li>
+        </ul>
+      </div>
+
+      <h2>The Problem Context Solves</h2>
+      <p>
+        Imagine you launch three goroutines to fetch data from three external services.
+        The first one finishes quickly. But what about the other two — should they keep
+        running if you already have enough to respond? If the user cancels the request,
+        should they keep running at all?
+      </p>
+      <p>
+        Without a standard mechanism, you'd pass done channels, boolean flags, or timers
+        manually. Context packages all of that into one consistent interface that the
+        entire Go ecosystem understands.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🎬 The Director's Cut Analogy</div>
+        <p>
+          Think of a context as a director calling "cut!" on a film set. Every goroutine
+          in the chain is an actor. When the director calls "cut!", every actor should
+          stop — no matter how deep into their scene they are. The director's signal
+          propagates through the whole set. Context works the same way: cancel at the
+          top and every goroutine in the tree can hear it via <code>ctx.Done()</code>.
+        </p>
+      </div>
+
+      <h2>Root Contexts</h2>
+      <p>
+        All contexts start from one of two roots. Both are non-cancellable and carry
+        no deadline or values:
+      </p>
+      <pre><code><span class="cmt">// Use as the root of all contexts in main or tests</span>
+ctx := context.<span class="fn">Background</span>()
+
+<span class="cmt">// Use as a placeholder when you're not sure which to use yet</span>
+ctx := context.<span class="fn">TODO</span>()</code></pre>
+      <p>
+        In practice: use <code>Background()</code> in <code>main</code>, top-level
+        goroutines, and test helpers. Use <code>TODO()</code> temporarily when
+        refactoring code that doesn't yet accept a context.
+      </p>
+
+      <h2>WithCancel — Manual Cancellation</h2>
+      <p>
+        <code>WithCancel</code> returns a derived context and a <code>cancel</code> function.
+        Call <code>cancel()</code> to signal all goroutines watching this context.
+        Always defer the cancel function — it releases resources even if the context
+        is never cancelled externally.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">main</span>() {
+    ctx, cancel := context.<span class="fn">WithCancel</span>(context.<span class="fn">Background</span>())
+    <span class="kw">defer</span> <span class="fn">cancel</span>()  <span class="cmt">// always defer — never leak a context</span>
+
+    <span class="kw">go</span> <span class="fn">worker</span>(ctx)
+
+    time.<span class="fn">Sleep</span>(<span class="num">500</span> * time.<span class="var">Millisecond</span>)
+    <span class="fn">cancel</span>()  <span class="cmt">// signal the worker to stop</span>
+    time.<span class="fn">Sleep</span>(<span class="num">100</span> * time.<span class="var">Millisecond</span>)  <span class="cmt">// give it time to exit</span>
+}
+
+<span class="kw">func</span> <span class="fn">worker</span>(ctx context.<span class="typ">Context</span>) {
+    <span class="kw">for</span> {
+        <span class="kw">select</span> {
+        <span class="kw">case</span> <span class="op">&lt;-</span>ctx.<span class="fn">Done</span>():
+            fmt.<span class="fn">Println</span>(<span class="str">"worker: cancelled, reason:"</span>, ctx.<span class="fn">Err</span>())
+            <span class="kw">return</span>
+        <span class="kw">default</span>:
+            fmt.<span class="fn">Println</span>(<span class="str">"worker: doing work..."</span>)
+            time.<span class="fn">Sleep</span>(<span class="num">100</span> * time.<span class="var">Millisecond</span>)
+        }
+    }
+}</code></pre>
+      <p>
+        <code>ctx.Done()</code> returns a channel that closes when the context is cancelled.
+        <code>ctx.Err()</code> tells you why: <code>context.Canceled</code> or
+        <code>context.DeadlineExceeded</code>.
+      </p>
+
+      <h2>WithTimeout and WithDeadline</h2>
+      <p>
+        These create a context that cancels automatically after a duration or at a
+        specific point in time. Use <code>WithTimeout</code> when you know the duration;
+        use <code>WithDeadline</code> when you know the wall-clock time.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">fetchUser</span>(ctx context.<span class="typ">Context</span>, id <span class="typ">int</span>) (*<span class="typ">User</span>, <span class="typ">error</span>) {
+    <span class="cmt">// Wrap the incoming context — add our own timeout layer</span>
+    ctx, cancel := context.<span class="fn">WithTimeout</span>(ctx, <span class="num">3</span>*time.<span class="var">Second</span>)
+    <span class="kw">defer</span> <span class="fn">cancel</span>()
+
+    <span class="cmt">// Pass ctx to any downstream calls (DB, HTTP, etc.)</span>
+    <span class="kw">return</span> db.<span class="fn">QueryContext</span>(ctx, <span class="str">"SELECT * FROM users WHERE id = $1"</span>, id)
+}
+
+<span class="cmt">// WithDeadline — absolute time</span>
+deadline := time.<span class="fn">Now</span>().<span class="fn">Add</span>(<span class="num">5</span> * time.<span class="var">Second</span>)
+ctx, cancel := context.<span class="fn">WithDeadline</span>(context.<span class="fn">Background</span>(), deadline)
+<span class="kw">defer</span> <span class="fn">cancel</span>()</code></pre>
+
+      <h2>Passing Context Through a Call Chain</h2>
+      <p>
+        The most important rule in the Go community: <strong>context is always the
+        first parameter, named <code>ctx</code></strong>. Never store a context
+        in a struct field. Pass it explicitly at every layer.
+      </p>
+      <pre><code><span class="cmt">// HTTP handler — context comes from the request</span>
+<span class="kw">func</span> <span class="fn">UserHandler</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+    ctx := r.<span class="fn">Context</span>()  <span class="cmt">// already cancelled if client disconnects</span>
+
+    user, err := <span class="fn">getUser</span>(ctx, <span class="str">"42"</span>)
+    <span class="kw">if</span> err != <span class="kw">nil</span> {
+        http.<span class="fn">Error</span>(w, err.<span class="fn">Error</span>(), http.<span class="var">StatusInternalServerError</span>)
+        <span class="kw">return</span>
+    }
+    json.<span class="fn">NewEncoder</span>(w).<span class="fn">Encode</span>(user)
+}
+
+<span class="kw">func</span> <span class="fn">getUser</span>(ctx context.<span class="typ">Context</span>, id <span class="typ">string</span>) (*<span class="typ">User</span>, <span class="typ">error</span>) {
+    <span class="kw">return</span> <span class="fn">queryDB</span>(ctx, id)  <span class="cmt">// ctx flows all the way down</span>
+}
+
+<span class="kw">func</span> <span class="fn">queryDB</span>(ctx context.<span class="typ">Context</span>, id <span class="typ">string</span>) (*<span class="typ">User</span>, <span class="typ">error</span>) {
+    <span class="kw">return</span> db.<span class="fn">QueryRowContext</span>(ctx, <span class="str">"SELECT ..."</span>, id).<span class="fn">Scan</span>(...)
+}</code></pre>
+
+      <h2>context.WithValue — Request-Scoped Data</h2>
+      <p>
+        You can attach key-value pairs to a context. This is intended for
+        request-scoped data that crosses API boundaries — things like request IDs,
+        authenticated user details, or trace IDs. Do not use it as a general
+        parameter-passing shortcut.
+      </p>
+      <pre><code><span class="cmt">// Use an unexported type as the key to avoid collisions</span>
+<span class="kw">type</span> <span class="typ">contextKey</span> <span class="typ">string</span>
+
+<span class="kw">const</span> <span class="var">requestIDKey</span> <span class="typ">contextKey</span> = <span class="str">"requestID"</span>
+
+<span class="kw">func</span> <span class="fn">WithRequestID</span>(ctx context.<span class="typ">Context</span>, id <span class="typ">string</span>) context.<span class="typ">Context</span> {
+    <span class="kw">return</span> context.<span class="fn">WithValue</span>(ctx, <span class="var">requestIDKey</span>, id)
+}
+
+<span class="kw">func</span> <span class="fn">RequestIDFromContext</span>(ctx context.<span class="typ">Context</span>) (<span class="typ">string</span>, <span class="typ">bool</span>) {
+    id, ok := ctx.<span class="fn">Value</span>(<span class="var">requestIDKey</span>).(<span class="typ">string</span>)
+    <span class="kw">return</span> id, ok
+}
+
+<span class="cmt">// In a middleware:</span>
+ctx = <span class="fn">WithRequestID</span>(r.<span class="fn">Context</span>(), <span class="str">"req-abc-123"</span>)
+r = r.<span class="fn">WithContext</span>(ctx)</code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 Rules for context.WithValue</div>
+        <p>
+          Always use a package-specific unexported type as the key — never a string
+          literal directly. This prevents different packages from accidentally
+          overwriting each other's values. The value should be immutable once set.
+        </p>
+      </div>
+
+      <h2>Context Rules at a Glance</h2>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pass <code>ctx</code> as the first parameter</td><td>Consistent, readable, toolable</td></tr>
+          <tr><td>Always <code>defer cancel()</code></td><td>Prevents goroutine/resource leaks</td></tr>
+          <tr><td>Never store context in a struct field</td><td>Contexts are request-scoped, not object-scoped</td></tr>
+          <tr><td>Never pass <code>nil</code> as a context</td><td>Use <code>context.TODO()</code> if unsure</td></tr>
+          <tr><td>Use unexported key types for <code>WithValue</code></td><td>Avoids key collisions across packages</td></tr>
+        </tbody>
+      </table>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li><code>context.Background()</code> is the root of every context tree; <code>context.TODO()</code> is a placeholder.</li>
+          <li><code>WithCancel</code> gives you a <code>cancel()</code> function — always defer it.</li>
+          <li><code>WithTimeout</code> / <code>WithDeadline</code> cancel automatically after a duration or time.</li>
+          <li>Context is always the first parameter: <code>func Foo(ctx context.Context, ...)</code>.</li>
+          <li><code>ctx.Done()</code> closes when cancelled; <code>ctx.Err()</code> tells you why.</li>
+          <li><code>WithValue</code> carries request-scoped metadata — use sparingly with unexported keys.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 21.1 — Timeout worker</div>
+          <p>
+            Write a <code>slowOperation(ctx context.Context)</code> function that loops
+            every 100ms printing "working…". In main, give it a context with a 350ms timeout.
+            Confirm it prints exactly 3 times before stopping with a "deadline exceeded" message.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 21.2 — Request ID middleware</div>
+          <p>
+            Write a simple HTTP middleware that generates a UUID (you can use
+            <code>fmt.Sprintf("%d", time.Now().UnixNano())</code> as a stand-in),
+            attaches it to the request context using an unexported key, and passes
+            the new context to the next handler. The handler should read and print the ID.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 21.3 — Quiz</div>
+          <p>What does <code>ctx.Err()</code> return when the context deadline has been exceeded?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q21-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q21-3','out21-3',['context.deadlineexceeded','deadlineexceeded','deadline exceeded','context deadline exceeded'],'Correct! ctx.Err() returns context.DeadlineExceeded when the deadline passes, and context.Canceled when cancel() was called.')">Check Answer</button>
+            <div class="exercise-output" id="out21-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-20.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 20: The sync Package</span>
+        </a>
+        <a href="chapter-22.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 22: Race Conditions</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

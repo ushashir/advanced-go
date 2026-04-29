@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 8: Data Types in Go — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="chapter-6.html">Ch 6 · History of Go</a><a href="chapter-7.html">Ch 7 · Design Philosophy</a><a href="chapter-8.html">Ch 8 · Data Types</a><a href="chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="chapter-11.html">Ch 11 · Functions</a><a href="exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-2">Part 1 · Chapter 8</div>
+        <h1>Data Types in Go</h1>
+        <p class="chapter-intro">Go is a statically typed language — every value has a type known at compile time. This might sound restrictive, but it is one of Go's greatest strengths: the compiler catches entire classes of bugs before your code runs.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Go's built-in numeric, string, and boolean types</li>
+          <li>The difference between <code>byte</code>, <code>rune</code>, and <code>string</code></li>
+          <li>Zero values — what every type equals before you set it</li>
+          <li>Type conversion and why Go requires it to be explicit</li>
+        </ul>
+      </div>
+
+      <h2>Everything Has a Type</h2>
+      <p>
+        In Go, every single value has a type. When you write the number <code>42</code>,
+        Go knows it is an <code>int</code>. When you write <code>"hello"</code>, Go knows
+        it is a <code>string</code>. When you write <code>true</code>, Go knows it is a
+        <code>bool</code>. These types are checked at compile time — before your program
+        even runs.
+      </p>
+      <p>
+        This is different from languages like Python or JavaScript, where a variable can
+        hold any type of value at any time. In Go, once a variable is declared with a
+        type, it stays that type. This sounds limiting but is actually protective: an
+        enormous number of real-world bugs come from values unexpectedly being the wrong type.
+      </p>
+
+      <h2>Numeric Types</h2>
+      <p>Go has a rich set of numeric types, grouped by kind and size:</p>
+
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Size</th><th>Range / Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>int</code></td><td>Platform (64-bit on modern systems)</td><td>The default integer type — use this unless you have a reason not to</td></tr>
+          <tr><td><code>int8</code></td><td>8 bits</td><td>-128 to 127</td></tr>
+          <tr><td><code>int16</code></td><td>16 bits</td><td>-32,768 to 32,767</td></tr>
+          <tr><td><code>int32</code></td><td>32 bits</td><td>~-2 billion to ~2 billion</td></tr>
+          <tr><td><code>int64</code></td><td>64 bits</td><td>Very large range — used for timestamps, file sizes</td></tr>
+          <tr><td><code>uint</code></td><td>Platform</td><td>Unsigned: 0 to max positive</td></tr>
+          <tr><td><code>float32</code></td><td>32 bits</td><td>Decimal numbers, less precision</td></tr>
+          <tr><td><code>float64</code></td><td>64 bits</td><td>Decimal numbers — default float type, use this</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box tip">
+        <div class="box-title">💡 Which numeric type should I use?</div>
+        <p>
+          Use <code>int</code> for whole numbers unless you have a specific reason to use
+          a sized variant. Use <code>float64</code> for decimals. Only reach for
+          <code>int32</code>, <code>uint8</code> etc. when you're working with binary
+          formats, network protocols, or memory-constrained systems.
+        </p>
+      </div>
+
+      <h2>Strings</h2>
+      <p>
+        A <code>string</code> in Go is a read-only sequence of bytes. It is always
+        encoded in UTF-8 — the standard encoding that can represent every character
+        in every human language, including emoji.
+      </p>
+      <pre><code><span class="kw">var</span> name <span class="typ">string</span> = <span class="str">"Ushahemba"</span>
+greeting := <span class="str">"Hello, "</span> + name  <span class="cmt">// concatenation with +</span>
+length := <span class="fn">len</span>(name)          <span class="cmt">// number of bytes (not always characters!)</span></code></pre>
+
+      <div class="box warning">
+        <div class="box-title">⚠️ len() counts bytes, not characters</div>
+        <p>
+          <code>len("hello")</code> returns 5 — five bytes, five ASCII characters.
+          But <code>len("héllo")</code> returns 6 — because <code>é</code> is encoded
+          as two bytes in UTF-8. To count actual characters (Unicode code points),
+          you need to convert to a <code>[]rune</code> or use the <code>unicode/utf8</code> package.
+        </p>
+      </div>
+
+      <h2>byte and rune</h2>
+      <p>
+        Go has two aliases for integer types that are used when working with text:
+      </p>
+      <ul>
+        <li><code>byte</code> is an alias for <code>uint8</code> — represents a single byte of data</li>
+        <li><code>rune</code> is an alias for <code>int32</code> — represents a single Unicode code point (a single "character" as humans think of it)</li>
+      </ul>
+      <pre><code><span class="kw">var</span> b <span class="typ">byte</span> = <span class="str">'A'</span>        <span class="cmt">// single quotes for byte/rune literals</span>
+<span class="kw">var</span> r <span class="typ">rune</span> = <span class="str">'é'</span>        <span class="cmt">// rune can hold any Unicode character</span>
+fmt.<span class="fn">Println</span>(b)          <span class="cmt">// 65 (ASCII code for 'A')</span>
+fmt.<span class="fn">Println</span>(r)          <span class="cmt">// 233 (Unicode code point for 'é')</span></code></pre>
+
+      <h2>Booleans</h2>
+      <p>
+        The <code>bool</code> type has exactly two values: <code>true</code> and <code>false</code>.
+        There is no truthy/falsy in Go. A number is not treated as a boolean. An empty string
+        is not treated as false. If a condition requires a boolean, it must be a boolean.
+      </p>
+      <pre><code><span class="kw">var</span> active <span class="typ">bool</span> = <span class="kw">true</span>
+<span class="kw">var</span> deleted <span class="typ">bool</span> = <span class="kw">false</span>
+
+<span class="kw">if</span> active {           <span class="cmt">// must be an actual bool, not 1 or "yes"</span>
+    fmt.<span class="fn">Println</span>(<span class="str">"user is active"</span>)
+}</code></pre>
+
+      <h2>Zero Values — Every Type Has a Default</h2>
+      <p>
+        This is one of Go's most useful features. In Go, every type has a
+        <strong>zero value</strong> — the value it holds when you declare a variable
+        without initialising it. There is no "undefined" or "null" for basic types.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Zero Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>int, int64, etc.</td><td><code>0</code></td></tr>
+          <tr><td>float32, float64</td><td><code>0.0</code></td></tr>
+          <tr><td>bool</td><td><code>false</code></td></tr>
+          <tr><td>string</td><td><code>""</code> (empty string)</td></tr>
+          <tr><td>pointer, slice, map, channel</td><td><code>nil</code></td></tr>
+        </tbody>
+      </table>
+      <pre><code><span class="kw">var</span> count <span class="typ">int</span>       <span class="cmt">// zero value: 0</span>
+<span class="kw">var</span> name <span class="typ">string</span>     <span class="cmt">// zero value: ""</span>
+<span class="kw">var</span> ok <span class="typ">bool</span>         <span class="cmt">// zero value: false</span>
+
+fmt.<span class="fn">Println</span>(count, name, ok) <span class="cmt">// "0  false"</span></code></pre>
+
+      <h2>Type Conversion — Always Explicit</h2>
+      <p>
+        Go does not do automatic type conversion. If you want to convert an <code>int</code>
+        to a <code>float64</code>, you must say so explicitly. This prevents a whole class
+        of subtle bugs where types are silently promoted or truncated.
+      </p>
+      <pre><code><span class="kw">var</span> x <span class="typ">int</span> = <span class="num">42</span>
+<span class="kw">var</span> y <span class="typ">float64</span> = <span class="typ">float64</span>(x)   <span class="cmt">// explicit conversion</span>
+<span class="kw">var</span> z <span class="typ">int</span> = <span class="typ">int</span>(y)            <span class="cmt">// converting back — decimal part is truncated</span>
+
+<span class="cmt">// This would be a compile error:</span>
+<span class="cmt">// var bad float64 = x   ❌ cannot use x (type int) as float64</span></code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Go is statically typed — every value has a known type at compile time.</li>
+          <li>Use <code>int</code> and <code>float64</code> as your default numeric types.</li>
+          <li>Strings are immutable, UTF-8 byte sequences. <code>len()</code> counts bytes, not characters.</li>
+          <li>Every type has a zero value — Go never leaves variables uninitialised.</li>
+          <li>Type conversion must always be explicit — Go never converts silently.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 8.1 — Quiz</div>
+          <p>What is the zero value of a <code>bool</code> in Go?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q8-1" placeholder="Type your answer..." />
+            <button onclick="checkAnswer('q8-1','out8-1','false','Correct! All booleans start as false.')">Check Answer</button>
+            <div class="exercise-output" id="out8-1"></div>
+          </div>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 8.2 — Think it through</div>
+          <p>
+            If <code>len("Lagos")</code> returns 5 and <code>len("Ẹkọ")</code> returns
+            more than 3, what does that tell you about how Go measures string length?
+            How would you count the actual number of characters in a string?
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 8.3 — Quiz</div>
+          <p>What is the zero value of a <code>string</code> in Go?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q8-3" placeholder='Type your answer (write "" for empty string)...' />
+            <button onclick="checkAnswerMulti('q8-3','out8-3',['""','empty string','""','an empty string'],'Correct! The zero value of string is the empty string.')">Check Answer</button>
+            <div class="exercise-output" id="out8-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-7.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 7: Go's Design Philosophy</span>
+        </a>
+        <a href="chapter-9.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 9: Variables, Constants &amp; Zero Values</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Introduction — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="index.html">📖 Table of Contents</a><a href="introduction.html">Introduction</a><a href="about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="part-2/chapter-6.html">Ch 6 · History of Go</a><a href="part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="part-2/chapter-8.html">Ch 8 · Data Types</a><a href="part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="part-2/chapter-11.html">Ch 11 · Functions</a><a href="part-2/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3A — Advanced Go: Foundations</div><a href="part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="part-3a/exercises.html">Part 3A Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3B — Advanced Go: Concurrency</div><a href="part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="part-3b/chapter-18.html">Ch 18 · Channels</a><a href="part-3b/chapter-19.html">Ch 19 · Select</a><a href="part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="part-3b/chapter-21.html">Ch 21 · Context</a><a href="part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="part-3b/exercises.html">Part 3B Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="part-4/chapter-24.html">Ch 24 · Testing</a><a href="part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="part-4/chapter-26.html">Ch 26 · Databases</a><a href="part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="part-5/chapter-30.html">Ch 30 · Communities</a><a href="part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag">Introduction</div>
+        <h1>Why This Book Exists</h1>
+        <p class="chapter-intro">A developer's confession about the language that changed how they thought about software — and why that story needed to become a book.</p>
+        <p style="margin-top:0.75rem;font-size:0.9rem;color:var(--text-light);">
+          By <a href="about-author.html"><strong>Ushahemba Shir</strong></a> —
+          Backend Engineer, Lagos, Nigeria
+        </p>
+      </div>
+
+      <h2>The First Time I Saw Go Code</h2>
+      <p>
+        The first time I read Go code, I thought someone had made a mistake. It looked
+        too simple. There were no classes. No extends. No complex inheritance hierarchies.
+        No abstract factory patterns. Just functions, structs, and a <code>go</code> keyword
+        in front of a function call.
+      </p>
+      <p>
+        I had come from JavaScript, where I had spent years learning frameworks and patterns
+        and decorators and all the invisible machinery that makes modern Node.js tick.
+        Go looked like someone had stripped all of that away and left only bones.
+      </p>
+      <p>
+        It took about a week of reading to realise: that was the point.
+      </p>
+
+      <h2>The Problem with Most Go Resources</h2>
+      <p>
+        Go has excellent official documentation. The Go tour is genuinely well-made.
+        But almost every resource I found had the same flaw: it was written by people
+        who already understood Go's design philosophy. They described what the language
+        does, but rarely explained <em>why</em> it makes the choices it makes.
+      </p>
+      <p>
+        Why does Go not have exceptions? Why does it return errors as values instead?
+        Why are goroutines different from threads? Why does Go not have classes?
+        What problem does each of these decisions solve?
+      </p>
+      <p>
+        Once you understand the <em>why</em>, the <em>what</em> becomes obvious.
+        This book is built around the why.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🔑 The Core Promise</div>
+        <p>
+          Every concept in this book is explained through real-world analogies. Goroutines
+          are like restaurant kitchen workers. Channels are like a telephone line between them.
+          Interfaces are like a job description that any qualified person can fulfil.
+          If you can picture the analogy, the code becomes a translation — not a mystery.
+        </p>
+      </div>
+
+      <h2>Why Go?</h2>
+      <p>
+        Go has become the language that powers an enormous amount of the modern internet.
+        Docker was written in Go. Kubernetes was written in Go. Terraform, the tool that
+        configures cloud infrastructure for millions of companies, is written in Go.
+        CockroachDB, Prometheus, and Cloudflare's entire networking stack — all Go.
+      </p>
+      <p>
+        These are not accidents. Go's combination of near-C performance, a garbage collector,
+        and first-class concurrency primitives makes it uniquely suited for building the
+        kind of fast, reliable, networked systems that run the internet. Learning Go is
+        not just learning a language — it is learning how to think about performance,
+        reliability, and simplicity in a way that will change how you write code in every
+        language.
+      </p>
+
+      <h2>What This Book Covers</h2>
+      <ul>
+        <li>
+          <strong>Part 1</strong> introduces Go — its history, philosophy, data types,
+          variables, functions, and the basic building blocks.
+        </li>
+        <li>
+          <strong>Part 2</strong> covers Go's foundational advanced concepts: packages,
+          pointers, structs, interfaces, and error handling.
+        </li>
+        <li>
+          <strong>Part 3</strong> is the heart of the book — Go's concurrency model.
+          Goroutines, channels, select, sync, context, and race conditions.
+        </li>
+        <li>
+          <strong>Part 4</strong> explores the Go ecosystem: the standard library,
+          testing, HTTP servers, databases, modules, and popular frameworks.
+        </li>
+        <li>
+          <strong>Part 5</strong> looks at Go's future, its communities, and where to go next.
+        </li>
+      </ul>
+
+      <h2>How to Read This Book</h2>
+      <p>
+        Read it like a conversation, not a reference manual. Do the exercises.
+        Type the code examples yourself instead of copying them — your hands
+        remember what your eyes skip. When something doesn't make sense immediately,
+        that is fine. Read it again tomorrow. The brain absorbs ideas in layers.
+      </p>
+
+      <div class="box tip">
+        <div class="box-title">💡 A Note on Go Versions</div>
+        <p>
+          This book was written against Go 1.22+. Most content applies to any version
+          from Go 1.18 onward (when generics were added). Where version-specific
+          features are used, they will be noted. You can check your Go version with
+          <code>go version</code> in your terminal.
+        </p>
+      </div>
+
+      <p>Let's begin.</p>
+
+      <div class="chapter-nav">
+        <a href="index.html">
+          <span class="nav-label">← Back</span>
+          <span class="nav-title">Table of Contents</span>
+        </a>
+        <a href="part-1/chapter-1.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 1: What is a Computer?</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="auth.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

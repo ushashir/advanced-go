@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 13: Pointers — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="chapter-13.html">Ch 13 · Pointers</a><a href="chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="chapter-15.html">Ch 15 · Interfaces</a><a href="chapter-16.html">Ch 16 · Error Handling</a><a href="exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3a">Part 2 · Chapter 13</div>
+        <h1>Pointers — The Address Book</h1>
+        <p class="chapter-intro">Pointers are the concept that makes many beginners nervous. They don't need to be. A pointer is simply an address — like a street address — that tells you where to find something, rather than giving you the thing itself.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>What a pointer is and why it exists</li>
+          <li>The <code>&amp;</code> (address-of) and <code>*</code> (dereference) operators</li>
+          <li>Passing pointers to functions to modify values</li>
+          <li>When to use pointers vs values</li>
+          <li>Why Go's pointers are safe (no pointer arithmetic)</li>
+        </ul>
+      </div>
+
+      <h2>The Problem Pointers Solve</h2>
+      <p>
+        When you pass a value to a function in Go, the function receives a <em>copy</em>.
+        Changes made inside the function do not affect the original.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">double</span>(x <span class="typ">int</span>) {
+    x = x * <span class="num">2</span>  <span class="cmt">// modifying a copy — original is unchanged</span>
+}
+
+n := <span class="num">5</span>
+<span class="fn">double</span>(n)
+fmt.<span class="fn">Println</span>(n) <span class="cmt">// still 5</span></code></pre>
+      <p>
+        Sometimes you genuinely want a function to modify the original value.
+        That is what pointers are for.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">🏠 The Address Analogy</div>
+        <p>
+          Imagine you want to give someone your house keys so they can renovate your kitchen.
+          You could give them a <em>photo</em> of your house — they could renovate the photo,
+          but your kitchen stays the same. Or you could give them the <em>address</em> of
+          your house — now they can actually go there and change things.
+          A pointer is the address of a variable, not a copy of its contents.
+        </p>
+      </div>
+
+      <h2>& and * — The Two Pointer Operators</h2>
+      <pre><code>x := <span class="num">42</span>
+
+p := &amp;x    <span class="cmt">// & gives you the address of x — p is now a *int (pointer to int)</span>
+
+fmt.<span class="fn">Println</span>(p)   <span class="cmt">// prints something like 0xc0000b4008 (a memory address)</span>
+fmt.<span class="fn">Println</span>(*p)  <span class="cmt">// * dereferences the pointer — prints 42 (the value at that address)</span>
+
+*p = <span class="num">100</span>        <span class="cmt">// set the value at the address — modifies x!</span>
+fmt.<span class="fn">Println</span>(x)  <span class="cmt">// 100</span></code></pre>
+
+      <h2>Pointers in Functions</h2>
+      <pre><code><span class="kw">func</span> <span class="fn">doublePtr</span>(x *<span class="typ">int</span>) {
+    *x = *x * <span class="num">2</span>  <span class="cmt">// dereference to modify the original</span>
+}
+
+n := <span class="num">5</span>
+<span class="fn">doublePtr</span>(&amp;n)   <span class="cmt">// pass the address of n</span>
+fmt.<span class="fn">Println</span>(n)  <span class="cmt">// 10</span></code></pre>
+
+      <h2>Pointer Types</h2>
+      <p>
+        Every type has a corresponding pointer type. <code>*int</code> is a pointer to an int.
+        <code>*string</code> is a pointer to a string. <code>*User</code> is a pointer to a
+        User struct. The <code>*</code> before the type name means "pointer to".
+      </p>
+      <pre><code><span class="kw">var</span> p *<span class="typ">int</span>       <span class="cmt">// zero value of a pointer is nil</span>
+fmt.<span class="fn">Println</span>(p)  <span class="cmt">// &lt;nil&gt;</span>
+
+<span class="cmt">// Always check for nil before dereferencing!</span>
+<span class="kw">if</span> p != <span class="kw">nil</span> {
+    fmt.<span class="fn">Println</span>(*p)
+}</code></pre>
+
+      <h2>new() — Creating a Pointer</h2>
+      <p>
+        <code>new(T)</code> allocates memory for a value of type T, sets it to its zero value,
+        and returns a pointer to it.
+      </p>
+      <pre><code>p := <span class="fn">new</span>(<span class="typ">int</span>)    <span class="cmt">// *int, pointing to a new int with value 0</span>
+*p = <span class="num">42</span>
+fmt.<span class="fn">Println</span>(*p) <span class="cmt">// 42</span>
+
+<span class="cmt">// Equivalent using & and a struct literal:</span>
+<span class="kw">type</span> <span class="typ">Point</span> <span class="kw">struct</span>{ X, Y <span class="typ">int</span> }
+pt := &amp;<span class="typ">Point</span>{X: <span class="num">3</span>, Y: <span class="num">4</span>}  <span class="cmt">// *Point</span></code></pre>
+
+      <h2>When to Use Pointers</h2>
+      <table>
+        <thead>
+          <tr><th>Use a pointer when…</th><th>Use a value when…</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>The function needs to modify the original</td><td>The function only needs to read the value</td></tr>
+          <tr><td>The struct is large (copying is expensive)</td><td>The type is small (int, bool, small struct)</td></tr>
+          <tr><td>You need to represent "no value" (nil)</td><td>A zero value is a meaningful default</td></tr>
+          <tr><td>You're writing a method that mutates state</td><td>The method is purely computational</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Go's Pointers Are Safe</h2>
+      <p>
+        Unlike C and C++, Go does not allow <strong>pointer arithmetic</strong>. You cannot
+        do <code>p++</code> to advance a pointer to the next memory location. This eliminates
+        an entire class of dangerous memory bugs that plagued C programs for decades.
+      </p>
+      <p>
+        Go's garbage collector also handles memory management — you never need to
+        <code>free()</code> anything. Allocate with <code>new()</code> or <code>&amp;</code>,
+        use the value, and the garbage collector cleans up when nothing else references it.
+      </p>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>A pointer stores the memory address of a value, not the value itself.</li>
+          <li><code>&amp;x</code> gets the address of x; <code>*p</code> dereferences a pointer to get its value.</li>
+          <li>Passing a pointer to a function lets the function modify the original value.</li>
+          <li>The zero value of any pointer type is <code>nil</code> — always check before dereferencing.</li>
+          <li>Go has no pointer arithmetic — pointers are safe and garbage-collected.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 13.1 — Modify with a pointer</div>
+          <p>
+            Write a function <code>increment(n *int)</code> that adds 1 to the value at
+            the pointer. Call it with <code>increment(&amp;count)</code> and verify the
+            original variable changed.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 13.2 — nil check</div>
+          <p>
+            Declare a <code>*string</code> variable without initialising it.
+            Write code that safely prints its value (checking for nil) or prints
+            "no value" if it is nil.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 13.3 — Quiz</div>
+          <p>What is the zero value of any pointer type in Go?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q13-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswer('q13-3','out13-3','nil','Correct! All uninitialised pointers are nil.')">Check Answer</button>
+            <div class="exercise-output" id="out13-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-12.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 12: Packages &amp; Modules</span>
+        </a>
+        <a href="chapter-14.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 14: Structs &amp; Methods</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

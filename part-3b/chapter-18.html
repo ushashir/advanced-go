@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 18: Channels — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="chapter-17.html">Ch 17 · Goroutines</a><a href="chapter-18.html">Ch 18 · Channels</a><a href="chapter-19.html">Ch 19 · Select</a><a href="chapter-20.html">Ch 20 · sync Package</a><a href="chapter-21.html">Ch 21 · Context</a><a href="chapter-22.html">Ch 22 · Race Conditions</a><a href="exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3b">Part 3 · Chapter 18</div>
+        <h1>Channels — The Telephone Line</h1>
+        <p class="chapter-intro">Goroutines are workers. Channels are the lines of communication between them. Go's approach to concurrency is summarised in a famous slogan: "Don't communicate by sharing memory; share memory by communicating."</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>What channels are and how to create them</li>
+          <li>Sending and receiving with the <code>&lt;-</code> operator</li>
+          <li>Buffered vs unbuffered channels</li>
+          <li>Closing channels and ranging over them</li>
+          <li>Directional channels (send-only, receive-only)</li>
+          <li>The pipeline pattern</li>
+        </ul>
+      </div>
+
+      <h2>What is a Channel?</h2>
+      <p>
+        A channel is a typed conduit through which goroutines communicate. One goroutine
+        sends a value into a channel; another receives it. Channels are the idiomatic way
+        to pass data between goroutines safely — no shared memory, no locks required.
+      </p>
+
+      <div class="box analogy">
+        <div class="box-title">☎️ The Telephone Analogy</div>
+        <p>
+          A channel is like a telephone line between two people. One person speaks (sends),
+          the other listens (receives). If neither person is on the line when the other
+          calls, the unbuffered call waits until both are ready. A buffered channel is
+          like a voicemail system — you can leave a message (up to the buffer size) even
+          if the other person isn't listening yet.
+        </p>
+      </div>
+
+      <h2>Creating and Using Channels</h2>
+      <pre><code><span class="cmt">// Create a channel with make</span>
+ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)   <span class="cmt">// unbuffered channel of ints</span>
+
+<span class="cmt">// Send to channel (blocks until someone receives)</span>
+ch <span class="op">&lt;-</span> <span class="num">42</span>
+
+<span class="cmt">// Receive from channel (blocks until someone sends)</span>
+value := <span class="op">&lt;-</span>ch
+
+<span class="cmt">// Sending and receiving must happen in different goroutines (unbuffered)</span>
+<span class="kw">func</span> <span class="fn">main</span>() {
+    ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">string</span>)
+
+    <span class="kw">go</span> <span class="kw">func</span>() {
+        ch <span class="op">&lt;-</span> <span class="str">"hello from goroutine"</span>  <span class="cmt">// send</span>
+    }()
+
+    msg := <span class="op">&lt;-</span>ch  <span class="cmt">// receive — blocks until goroutine sends</span>
+    fmt.<span class="fn">Println</span>(msg)
+}</code></pre>
+
+      <h2>Buffered Channels</h2>
+      <p>
+        An unbuffered channel blocks the sender until a receiver is ready — and vice versa.
+        A buffered channel has a queue of a fixed capacity. The sender only blocks when
+        the buffer is full. The receiver only blocks when the buffer is empty.
+      </p>
+      <pre><code><span class="cmt">// Buffered channel with capacity 3</span>
+ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">3</span>)
+
+ch <span class="op">&lt;-</span> <span class="num">1</span>  <span class="cmt">// doesn't block</span>
+ch <span class="op">&lt;-</span> <span class="num">2</span>  <span class="cmt">// doesn't block</span>
+ch <span class="op">&lt;-</span> <span class="num">3</span>  <span class="cmt">// doesn't block</span>
+<span class="cmt">// ch &lt;- 4  would block — buffer is full</span>
+
+fmt.<span class="fn">Println</span>(<span class="op">&lt;-</span>ch) <span class="cmt">// 1</span>
+fmt.<span class="fn">Println</span>(<span class="op">&lt;-</span>ch) <span class="cmt">// 2</span></code></pre>
+
+      <h2>Closing Channels</h2>
+      <p>
+        Closing a channel signals to receivers that no more values will be sent.
+        Receiving from a closed channel returns the zero value of the channel's type.
+        Use the comma-ok pattern to detect closure:
+      </p>
+      <pre><code>ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">3</span>)
+ch <span class="op">&lt;-</span> <span class="num">1</span>
+ch <span class="op">&lt;-</span> <span class="num">2</span>
+<span class="fn">close</span>(ch)
+
+<span class="kw">for</span> {
+    val, ok := <span class="op">&lt;-</span>ch
+    <span class="kw">if</span> !ok {
+        fmt.<span class="fn">Println</span>(<span class="str">"channel closed"</span>)
+        <span class="kw">break</span>
+    }
+    fmt.<span class="fn">Println</span>(val)
+}
+
+<span class="cmt">// Cleaner: range automatically stops when channel is closed</span>
+ch2 := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>, <span class="num">3</span>)
+ch2 <span class="op">&lt;-</span> <span class="num">10</span>
+ch2 <span class="op">&lt;-</span> <span class="num">20</span>
+<span class="fn">close</span>(ch2)
+
+<span class="kw">for</span> v := <span class="kw">range</span> ch2 {
+    fmt.<span class="fn">Println</span>(v)  <span class="cmt">// prints 10, 20</span>
+}</code></pre>
+
+      <h2>Directional Channels</h2>
+      <p>
+        You can restrict a channel to send-only or receive-only when passing it to a function.
+        This makes the intent explicit and prevents misuse:
+      </p>
+      <pre><code><span class="cmt">// send-only: can only write to ch</span>
+<span class="kw">func</span> <span class="fn">producer</span>(ch <span class="kw">chan</span><span class="op">&lt;-</span> <span class="typ">int</span>) {
+    <span class="kw">for</span> i := <span class="num">0</span>; i &lt; <span class="num">5</span>; i++ {
+        ch <span class="op">&lt;-</span> i
+    }
+    <span class="fn">close</span>(ch)
+}
+
+<span class="cmt">// receive-only: can only read from ch</span>
+<span class="kw">func</span> <span class="fn">consumer</span>(ch <span class="op">&lt;-</span><span class="kw">chan</span> <span class="typ">int</span>) {
+    <span class="kw">for</span> v := <span class="kw">range</span> ch {
+        fmt.<span class="fn">Println</span>(v)
+    }
+}
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    ch := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)
+    <span class="kw">go</span> <span class="fn">producer</span>(ch)
+    <span class="fn">consumer</span>(ch)
+}</code></pre>
+
+      <h2>The Pipeline Pattern</h2>
+      <p>
+        Channels compose naturally into pipelines — each stage takes data from one
+        channel, processes it, and sends results to the next:
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">generate</span>(nums ...<span class="typ">int</span>) <span class="op">&lt;-</span><span class="kw">chan</span> <span class="typ">int</span> {
+    out := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)
+    <span class="kw">go</span> <span class="kw">func</span>() {
+        <span class="kw">for</span> _, n := <span class="kw">range</span> nums {
+            out <span class="op">&lt;-</span> n
+        }
+        <span class="fn">close</span>(out)
+    }()
+    <span class="kw">return</span> out
+}
+
+<span class="kw">func</span> <span class="fn">square</span>(in <span class="op">&lt;-</span><span class="kw">chan</span> <span class="typ">int</span>) <span class="op">&lt;-</span><span class="kw">chan</span> <span class="typ">int</span> {
+    out := <span class="fn">make</span>(<span class="kw">chan</span> <span class="typ">int</span>)
+    <span class="kw">go</span> <span class="kw">func</span>() {
+        <span class="kw">for</span> n := <span class="kw">range</span> in {
+            out <span class="op">&lt;-</span> n * n
+        }
+        <span class="fn">close</span>(out)
+    }()
+    <span class="kw">return</span> out
+}
+
+<span class="cmt">// Pipeline: generate → square → print</span>
+<span class="kw">for</span> v := <span class="kw">range</span> <span class="fn">square</span>(<span class="fn">generate</span>(<span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>)) {
+    fmt.<span class="fn">Println</span>(v)  <span class="cmt">// 4, 9, 16</span>
+}</code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Channels let goroutines communicate safely without shared memory.</li>
+          <li>Unbuffered channels block until both sender and receiver are ready.</li>
+          <li>Buffered channels queue up to capacity before blocking.</li>
+          <li>Close a channel to signal completion; use <code>range</code> to iterate until closed.</li>
+          <li>Directional channels (<code>chan&lt;-</code> and <code>&lt;-chan</code>) enforce intent.</li>
+          <li>Channels compose into pipelines — a fundamental Go concurrency pattern.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 18.1 — Fan-out</div>
+          <p>
+            Write a program that fans out work: a single generator goroutine produces
+            the numbers 1–20 on a channel. Launch 4 worker goroutines that each receive
+            from that channel and print "Worker N processed: M". Use a WaitGroup.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 18.2 — Done channel</div>
+          <p>
+            A common pattern is a "done" channel to signal cancellation. Write a goroutine
+            that generates numbers forever. Give it a <code>done chan struct{}</code>
+            parameter. After 5 seconds, close the done channel from main to stop it.
+            (We'll see a better way in Chapter 21 with Context.)
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 18.3 — Quiz</div>
+          <p>What happens when you send to an unbuffered channel and no goroutine is receiving?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q18-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q18-3','out18-3',['blocks','it blocks','deadlock','it deadlocks','the goroutine blocks'],'Correct! The sending goroutine blocks until another goroutine receives. If nothing ever receives, it deadlocks.')">Check Answer</button>
+            <div class="exercise-output" id="out18-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-17.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 17: Goroutines</span>
+        </a>
+        <a href="chapter-19.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 19: Select</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>
