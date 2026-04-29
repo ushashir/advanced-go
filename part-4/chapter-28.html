@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 28: Frameworks — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4 · Chapter 28</div>
+        <h1>Frameworks — Gin and the Ecosystem</h1>
+        <p class="chapter-intro">Go's standard library is powerful enough to build production APIs without any framework. But frameworks like Gin, Echo, and Fiber add routing ergonomics, middleware chains, and validation that save real time. Knowing when to reach for a framework — and which one — is a useful skill.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>When to use a framework vs the standard library</li>
+          <li>Gin — the most popular Go web framework</li>
+          <li>Routing, groups, and parameter binding in Gin</li>
+          <li>Gin middleware — logging, recovery, CORS</li>
+          <li>A brief look at Echo and Fiber</li>
+          <li>The wider Go ecosystem — tools worth knowing</li>
+        </ul>
+      </div>
+
+      <h2>stdlib vs Framework — When to Choose</h2>
+      <table>
+        <thead><tr><th>Use <code>net/http</code> when…</th><th>Use a framework when…</th></tr></thead>
+        <tbody>
+          <tr><td>Minimal dependencies matter</td><td>You need fast path parameter routing</td></tr>
+          <tr><td>Building a library others will import</td><td>Your team prefers a batteries-included API</td></tr>
+          <tr><td>Go 1.22+ with new ServeMux features</td><td>You want built-in request binding &amp; validation</td></tr>
+          <tr><td>Few routes, simple logic</td><td>Building a larger API with many routes &amp; groups</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Gin — Hello, Router</h2>
+      <pre><code><span class="kw">import</span> <span class="str">"github.com/gin-gonic/gin"</span>
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    r := gin.<span class="fn">Default</span>()  <span class="cmt">// includes Logger + Recovery middleware</span>
+
+    r.<span class="fn">GET</span>(<span class="str">"/ping"</span>, <span class="kw">func</span>(c *gin.<span class="typ">Context</span>) {
+        c.<span class="fn">JSON</span>(<span class="num">200</span>, gin.<span class="typ">H</span>{<span class="str">"message"</span>: <span class="str">"pong"</span>})
+    })
+
+    r.<span class="fn">Run</span>(<span class="str">":8080"</span>)  <span class="cmt">// listens on :8080</span>
+}</code></pre>
+
+      <h2>Path Parameters and Query Strings</h2>
+      <pre><code><span class="cmt">// GET /users/:id</span>
+r.<span class="fn">GET</span>(<span class="str">"/users/:id"</span>, <span class="kw">func</span>(c *gin.<span class="typ">Context</span>) {
+    id := c.<span class="fn">Param</span>(<span class="str">"id"</span>)          <span class="cmt">// path param</span>
+    page := c.<span class="fn">Query</span>(<span class="str">"page"</span>)      <span class="cmt">// ?page=2</span>
+    limit := c.<span class="fn">DefaultQuery</span>(<span class="str">"limit"</span>, <span class="str">"20"</span>)
+
+    c.<span class="fn">JSON</span>(<span class="num">200</span>, gin.<span class="typ">H</span>{<span class="str">"id"</span>: id, <span class="str">"page"</span>: page, <span class="str">"limit"</span>: limit})
+})</code></pre>
+
+      <h2>Request Binding</h2>
+      <p>
+        Gin can decode the request body, query params, and path params directly
+        into a struct using <code>ShouldBind</code>:
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">CreateUserReq</span> <span class="kw">struct</span> {
+    Name  <span class="typ">string</span> <span class="str">`json:"name"  binding:"required"`</span>
+    Email <span class="typ">string</span> <span class="str">`json:"email" binding:"required,email"`</span>
+    Age   <span class="typ">int</span>    <span class="str">`json:"age"   binding:"min=0,max=120"`</span>
+}
+
+r.<span class="fn">POST</span>(<span class="str">"/users"</span>, <span class="kw">func</span>(c *gin.<span class="typ">Context</span>) {
+    <span class="kw">var</span> req <span class="typ">CreateUserReq</span>
+    <span class="kw">if</span> err := c.<span class="fn">ShouldBindJSON</span>(&amp;req); err != <span class="kw">nil</span> {
+        c.<span class="fn">JSON</span>(<span class="num">400</span>, gin.<span class="typ">H</span>{<span class="str">"error"</span>: err.<span class="fn">Error</span>()})
+        <span class="kw">return</span>
+    }
+    <span class="cmt">// req.Name, req.Email are now validated</span>
+    c.<span class="fn">JSON</span>(<span class="num">201</span>, gin.<span class="typ">H</span>{<span class="str">"message"</span>: <span class="str">"created"</span>})
+})</code></pre>
+
+      <h2>Route Groups and Middleware</h2>
+      <pre><code><span class="cmt">// Public routes</span>
+r.<span class="fn">POST</span>(<span class="str">"/login"</span>, <span class="fn">loginHandler</span>)
+r.<span class="fn">POST</span>(<span class="str">"/register"</span>, <span class="fn">registerHandler</span>)
+
+<span class="cmt">// Protected routes — apply auth middleware to the group</span>
+api := r.<span class="fn">Group</span>(<span class="str">"/api/v1"</span>, <span class="fn">AuthMiddleware</span>())
+{
+    api.<span class="fn">GET</span>(<span class="str">"/users"</span>, <span class="fn">listUsers</span>)
+    api.<span class="fn">POST</span>(<span class="str">"/users"</span>, <span class="fn">createUser</span>)
+    api.<span class="fn">GET</span>(<span class="str">"/users/:id"</span>, <span class="fn">getUser</span>)
+}
+
+<span class="kw">func</span> <span class="fn">AuthMiddleware</span>() gin.<span class="typ">HandlerFunc</span> {
+    <span class="kw">return</span> <span class="kw">func</span>(c *gin.<span class="typ">Context</span>) {
+        token := c.<span class="fn">GetHeader</span>(<span class="str">"Authorization"</span>)
+        <span class="kw">if</span> token == <span class="str">""</span> {
+            c.<span class="fn">AbortWithStatusJSON</span>(<span class="num">401</span>, gin.<span class="typ">H</span>{<span class="str">"error"</span>: <span class="str">"unauthorised"</span>})
+            <span class="kw">return</span>
+        }
+        c.<span class="fn">Next</span>()  <span class="cmt">// proceed to the handler</span>
+    }
+}</code></pre>
+
+      <h2>Echo and Fiber — Brief Comparison</h2>
+      <table>
+        <thead><tr><th>Framework</th><th>Style</th><th>Best for</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Gin</strong></td><td>Fast, minimal, most popular</td><td>General-purpose APIs, large community</td></tr>
+          <tr><td><strong>Echo</strong></td><td>Clean, similar to Gin, great docs</td><td>Teams that prefer Echo's API style</td></tr>
+          <tr><td><strong>Fiber</strong></td><td>Express-inspired, extremely fast</td><td>High-throughput APIs, Node.js refugees</td></tr>
+          <tr><td><strong>Chi</strong></td><td>stdlib-compatible, no magic</td><td>Staying close to <code>net/http</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>The Wider Go Ecosystem</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Package</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Validation</td><td>go-playground/validator</td><td>Struct tag-based validation (used by Gin)</td></tr>
+          <tr><td>Config</td><td>spf13/viper</td><td>Config files + env vars + flags</td></tr>
+          <tr><td>Logging</td><td>uber-go/zap, rs/zerolog</td><td>Structured, high-performance logging</td></tr>
+          <tr><td>CLI</td><td>spf13/cobra</td><td>Used by Docker, Kubernetes, GitHub CLI</td></tr>
+          <tr><td>SQL generation</td><td>kyleconroy/sqlc</td><td>Generate type-safe Go from SQL queries</td></tr>
+          <tr><td>Migrations</td><td>golang-migrate/migrate</td><td>Database schema migrations</td></tr>
+          <tr><td>Mocking</td><td>uber-go/mock</td><td>Generate mocks from interfaces</td></tr>
+          <tr><td>Testing assertions</td><td>testify/assert</td><td>Readable test assertions</td></tr>
+        </tbody>
+      </table>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>The standard library is production-capable; reach for a framework when you need routing ergonomics or built-in validation.</li>
+          <li>Gin is the most popular choice — <code>gin.Default()</code> gives you a router with logging and panic recovery.</li>
+          <li><code>c.ShouldBindJSON</code> validates the request body against struct binding tags.</li>
+          <li>Route groups apply middleware to a set of routes — the clean way to handle auth.</li>
+          <li>The Go ecosystem has high-quality, focused packages for every common need — prefer composing them over large all-in-one frameworks.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 28.1 — Gin CRUD API</div>
+          <p>
+            Port the in-memory Task API from Chapter 25 to Gin. Use route groups to
+            organise the four endpoints under <code>/api/v1</code>. Add a logging
+            middleware that prints the method, path, status code, and duration.
+            Test with curl or a REST client.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 28.2 — Config with Viper</div>
+          <p>
+            Add <code>spf13/viper</code> to a project. Read a <code>PORT</code> setting
+            from both a <code>config.yaml</code> file and an environment variable
+            (<code>APP_PORT</code>). Confirm that the environment variable overrides
+            the file. Start your Gin server on the configured port.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 28.3 — Quiz</div>
+          <p>In Gin, what method do you call to stop a request at a middleware and prevent the handler from running?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q28-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q28-3','out28-3',['c.abort','abort','c.aborted','abortwithstatus','c.abortwithstatus'],'Correct! c.Abort() (or c.AbortWithStatus / c.AbortWithStatusJSON) stops the middleware chain from proceeding to the next handler.')">Check Answer</button>
+            <div class="exercise-output" id="out28-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-27.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 27: Go Modules</span>
+        </a>
+        <a href="exercises.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Part 4 Exercises</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

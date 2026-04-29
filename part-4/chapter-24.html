@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 24: Testing — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4 · Chapter 24</div>
+        <h1>Testing in Go — Built Into the Toolchain</h1>
+        <p class="chapter-intro">Go takes testing seriously. The <code>testing</code> package and <code>go test</code> command are part of the standard toolchain — no third-party framework needed. Table-driven tests, benchmarks, and examples are all first-class citizens.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Writing and running tests with <code>go test</code></li>
+          <li>The <code>testing.T</code> type — <code>t.Error</code>, <code>t.Fatal</code>, <code>t.Run</code></li>
+          <li>Table-driven tests — Go's idiomatic pattern</li>
+          <li>Benchmarks with <code>testing.B</code></li>
+          <li>Example functions that double as documentation</li>
+          <li>Test helpers and <code>t.Helper()</code></li>
+          <li>Testing HTTP handlers with <code>httptest</code></li>
+        </ul>
+      </div>
+
+      <h2>Writing Your First Test</h2>
+      <p>
+        Test files end in <code>_test.go</code>. Test functions are named
+        <code>TestXxx</code> and take a <code>*testing.T</code> parameter.
+        Run them with <code>go test ./...</code>.
+      </p>
+      <pre><code><span class="cmt">// math.go</span>
+<span class="kw">package</span> math
+
+<span class="kw">func</span> <span class="fn">Add</span>(a, b <span class="typ">int</span>) <span class="typ">int</span> { <span class="kw">return</span> a + b }
+<span class="kw">func</span> <span class="fn">Divide</span>(a, b <span class="typ">float64</span>) (<span class="typ">float64</span>, <span class="typ">error</span>) {
+    <span class="kw">if</span> b == <span class="num">0</span> { <span class="kw">return</span> <span class="num">0</span>, fmt.<span class="fn">Errorf</span>(<span class="str">"division by zero"</span>) }
+    <span class="kw">return</span> a / b, <span class="kw">nil</span>
+}</code></pre>
+      <pre><code><span class="cmt">// math_test.go</span>
+<span class="kw">package</span> math
+
+<span class="kw">import</span> <span class="str">"testing"</span>
+
+<span class="kw">func</span> <span class="fn">TestAdd</span>(t *testing.<span class="typ">T</span>) {
+    result := <span class="fn">Add</span>(<span class="num">2</span>, <span class="num">3</span>)
+    <span class="kw">if</span> result != <span class="num">5</span> {
+        t.<span class="fn">Errorf</span>(<span class="str">"Add(2,3) = %d, want 5"</span>, result)
+    }
+}
+
+<span class="kw">func</span> <span class="fn">TestDivideByZero</span>(t *testing.<span class="typ">T</span>) {
+    _, err := <span class="fn">Divide</span>(<span class="num">10</span>, <span class="num">0</span>)
+    <span class="kw">if</span> err == <span class="kw">nil</span> {
+        t.<span class="fn">Fatal</span>(<span class="str">"expected error, got nil"</span>)
+    }
+}</code></pre>
+
+      <table>
+        <thead><tr><th>Method</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>t.Error(msg)</code></td><td>Mark test failed, continue running</td></tr>
+          <tr><td><code>t.Errorf(fmt, ...)</code></td><td>Same, with format string</td></tr>
+          <tr><td><code>t.Fatal(msg)</code></td><td>Mark failed, stop this test immediately</td></tr>
+          <tr><td><code>t.Fatalf(fmt, ...)</code></td><td>Same, with format string</td></tr>
+          <tr><td><code>t.Log(msg)</code></td><td>Print only when test fails or -v</td></tr>
+          <tr><td><code>t.Skip(msg)</code></td><td>Skip this test</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Table-Driven Tests</h2>
+      <p>
+        The idiomatic Go way to test multiple inputs at once. Define a slice of
+        structs, one per case, then loop over them. This keeps test logic in one
+        place and makes adding cases trivial.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">TestAdd</span>(t *testing.<span class="typ">T</span>) {
+    tests := []<span class="kw">struct</span> {
+        name <span class="typ">string</span>
+        a, b <span class="typ">int</span>
+        want <span class="typ">int</span>
+    }{
+        {<span class="str">"positive"</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">5</span>},
+        {<span class="str">"zero"</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>},
+        {<span class="str">"negative"</span>, -<span class="num">1</span>, -<span class="num">2</span>, -<span class="num">3</span>},
+        {<span class="str">"mixed"</span>, -<span class="num">5</span>, <span class="num">10</span>, <span class="num">5</span>},
+    }
+
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        t.<span class="fn">Run</span>(tt.name, <span class="kw">func</span>(t *testing.<span class="typ">T</span>) {
+            got := <span class="fn">Add</span>(tt.a, tt.b)
+            <span class="kw">if</span> got != tt.want {
+                t.<span class="fn">Errorf</span>(<span class="str">"Add(%d,%d) = %d, want %d"</span>, tt.a, tt.b, got, tt.want)
+            }
+        })
+    }
+}</code></pre>
+
+      <p>
+        <code>t.Run</code> creates a sub-test. You can run a single sub-test with
+        <code>go test -run TestAdd/negative</code>.
+      </p>
+
+      <h2>Benchmarks</h2>
+      <p>
+        Benchmark functions are named <code>BenchmarkXxx</code> and take
+        <code>*testing.B</code>. The loop runs exactly <code>b.N</code> times —
+        the testing framework figures out the right N automatically.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">BenchmarkAdd</span>(b *testing.<span class="typ">B</span>) {
+    <span class="kw">for</span> i := <span class="num">0</span>; i &lt; b.<span class="var">N</span>; i++ {
+        <span class="fn">Add</span>(<span class="num">2</span>, <span class="num">3</span>)
+    }
+}
+
+<span class="cmt">// Run with: go test -bench=. -benchmem</span>
+<span class="cmt">// BenchmarkAdd-8   1000000000   0.29 ns/op   0 B/op   0 allocs/op</span></code></pre>
+
+      <h2>Example Functions</h2>
+      <p>
+        Example functions appear in generated documentation and are also run as
+        tests — the output comment is compared against actual output.
+      </p>
+      <pre><code><span class="kw">func</span> <span class="fn">ExampleAdd</span>() {
+    fmt.<span class="fn">Println</span>(<span class="fn">Add</span>(<span class="num">2</span>, <span class="num">3</span>))
+    <span class="cmt">// Output:</span>
+    <span class="cmt">// 5</span>
+}</code></pre>
+
+      <h2>Testing HTTP Handlers</h2>
+      <p>
+        The <code>net/http/httptest</code> package lets you test HTTP handlers
+        without starting a real server:
+      </p>
+      <pre><code><span class="kw">import</span> (
+    <span class="str">"net/http"</span>
+    <span class="str">"net/http/httptest"</span>
+    <span class="str">"testing"</span>
+)
+
+<span class="kw">func</span> <span class="fn">TestHealthHandler</span>(t *testing.<span class="typ">T</span>) {
+    req := httptest.<span class="fn">NewRequest</span>(<span class="str">"GET"</span>, <span class="str">"/health"</span>, <span class="kw">nil</span>)
+    rr := httptest.<span class="fn">NewRecorder</span>()
+
+    <span class="fn">HealthHandler</span>(rr, req)
+
+    <span class="kw">if</span> rr.<span class="var">Code</span> != http.<span class="var">StatusOK</span> {
+        t.<span class="fn">Errorf</span>(<span class="str">"expected 200, got %d"</span>, rr.<span class="var">Code</span>)
+    }
+    <span class="kw">if</span> rr.<span class="var">Body</span>.<span class="fn">String</span>() != <span class="str">`{"status":"ok"}`</span> {
+        t.<span class="fn">Errorf</span>(<span class="str">"unexpected body: %s"</span>, rr.<span class="var">Body</span>.<span class="fn">String</span>())
+    }
+}</code></pre>
+
+      <h2>go test flags you'll use daily</h2>
+      <pre><code>go test ./...                  <span class="cmt"># run all tests</span>
+go test -v ./...               <span class="cmt"># verbose — print every test name</span>
+go test -run TestAdd           <span class="cmt"># run matching tests only</span>
+go test -bench=. -benchmem     <span class="cmt"># run benchmarks</span>
+go test -race ./...            <span class="cmt"># run with race detector</span>
+go test -cover ./...           <span class="cmt"># show test coverage percentage</span>
+go test -coverprofile=c.out ./... &amp;&amp; go tool cover -html=c.out</code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li>Test files end in <code>_test.go</code>; test functions are named <code>TestXxx(t *testing.T)</code>.</li>
+          <li>Use table-driven tests with <code>t.Run</code> for multiple cases — this is the idiomatic Go pattern.</li>
+          <li><code>t.Fatal</code> stops the test immediately; <code>t.Error</code> marks it failed but continues.</li>
+          <li>Benchmarks use <code>BenchmarkXxx(b *testing.B)</code> and loop <code>b.N</code> times.</li>
+          <li><code>httptest.NewRecorder()</code> captures HTTP handler output without a live server.</li>
+          <li>Always run <code>go test -race ./...</code> in CI.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 24.1 — Table-driven calculator</div>
+          <p>
+            Write a <code>Calculate(op string, a, b float64) (float64, error)</code>
+            function supporting "+", "-", "*", "/". Write a table-driven test covering
+            at least 8 cases including division by zero. Run with <code>go test -v</code>.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 24.2 — Benchmark string building</div>
+          <p>
+            Write two implementations of a function that joins 100 strings: one using
+            <code>+</code> concatenation in a loop, one using <code>strings.Builder</code>.
+            Benchmark both with <code>-benchmem</code> and compare allocations.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 24.3 — Quiz</div>
+          <p>What naming convention must a test function follow for <code>go test</code> to recognise it?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q24-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q24-3','out24-3',['testxxx','test followed by uppercase','starts with test','testxxx with capital x'],'Correct! Test functions must be named TestXxx — starting with Test followed by an uppercase letter, taking *testing.T.')">Check Answer</button>
+            <div class="exercise-output" id="out24-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-23.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 23: Standard Library</span>
+        </a>
+        <a href="chapter-25.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 25: HTTP Servers</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

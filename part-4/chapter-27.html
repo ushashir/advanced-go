@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 27: Go Modules — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4 · Chapter 27</div>
+        <h1>Go Modules — Dependency Management</h1>
+        <p class="chapter-intro">Go Modules replaced the old GOPATH approach in Go 1.11 and became the default in Go 1.16. They give every project a reproducible, versioned dependency graph — and they make it trivially easy to publish and consume open-source Go packages.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>The anatomy of <code>go.mod</code> and <code>go.sum</code></li>
+          <li>Creating a module with <code>go mod init</code></li>
+          <li>Adding dependencies with <code>go get</code></li>
+          <li>Tidying with <code>go mod tidy</code></li>
+          <li>Semantic versioning and the v2 convention</li>
+          <li>Replacing and vendoring dependencies</li>
+          <li>Publishing your own module</li>
+        </ul>
+      </div>
+
+      <h2>Creating a Module</h2>
+      <pre><code><span class="cmt"># Create a new module (use your actual domain/repo path)</span>
+go mod init github.com/yourname/myapp
+
+<span class="cmt"># This creates go.mod:</span>
+module github.com/yourname/myapp
+
+go <span class="num">1.22</span></code></pre>
+
+      <p>
+        The module path is the canonical import prefix for every package in your module.
+        It should match where you'll host the code — typically a GitHub URL.
+        For private or local projects, any unique name works.
+      </p>
+
+      <h2>go.mod Anatomy</h2>
+      <pre><code>module github.com/yourname/myapp
+
+go <span class="num">1.22</span>
+
+require (
+    github.com/gin-gonic/gin  v1.9.1
+    gorm.io/gorm              v1.25.7
+    gorm.io/driver/postgres   v1.5.6
+)
+
+require (
+    <span class="cmt">// indirect — pulled in by the above</span>
+    github.com/bytedance/sonic v1.11.3 <span class="cmt">// indirect</span>
+)</code></pre>
+
+      <p>
+        <code>go.sum</code> is generated automatically. It records the cryptographic
+        hash of every dependency version — guaranteeing that future builds download
+        exactly the same code. Never edit it by hand.
+      </p>
+
+      <h2>Adding and Removing Dependencies</h2>
+      <pre><code><span class="cmt"># Add a dependency (downloads it and updates go.mod)</span>
+go get github.com/gin-gonic/gin@v1.9.1
+
+<span class="cmt"># Add the latest version</span>
+go get github.com/gin-gonic/gin@latest
+
+<span class="cmt"># Upgrade a dependency</span>
+go get -u github.com/gin-gonic/gin
+
+<span class="cmt"># Remove an unused dependency from go.mod and go.sum</span>
+go mod tidy</code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 Run go mod tidy in CI</div>
+        <p>
+          <code>go mod tidy</code> removes unused dependencies and adds missing ones.
+          Run it before every commit and in CI to keep <code>go.mod</code> clean.
+          A common CI check: run <code>go mod tidy</code> and then
+          <code>git diff --exit-code go.mod go.sum</code>. If the diff is non-empty,
+          the developer forgot to tidy.
+        </p>
+      </div>
+
+      <h2>Semantic Versioning</h2>
+      <p>
+        Go modules follow semver: <code>MAJOR.MINOR.PATCH</code>.
+      </p>
+      <table>
+        <thead><tr><th>Change type</th><th>Version bump</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Breaking API change</td><td>MAJOR</td><td>v1.x.x → v2.0.0</td></tr>
+          <tr><td>New feature, backwards compatible</td><td>MINOR</td><td>v1.2.x → v1.3.0</td></tr>
+          <tr><td>Bug fix</td><td>PATCH</td><td>v1.2.3 → v1.2.4</td></tr>
+        </tbody>
+      </table>
+      <p>
+        When a module releases v2 or above, the module path must include the major version:
+        <code>github.com/user/pkg/v2</code>. Import paths in code also change:
+      </p>
+      <pre><code><span class="kw">import</span> <span class="str">"github.com/user/pkg/v2"</span>  <span class="cmt">// v2 import path</span></code></pre>
+
+      <h2>Replacing Dependencies</h2>
+      <p>
+        The <code>replace</code> directive lets you swap a dependency for a local
+        copy — useful while developing a library alongside the application that uses it:
+      </p>
+      <pre><code>require github.com/yourname/mylib v1.0.0
+
+replace github.com/yourname/mylib => ../mylib  <span class="cmt"># use local path</span></code></pre>
+
+      <h2>Vendoring</h2>
+      <p>
+        Vendoring copies all dependencies into a <code>vendor/</code> directory so
+        builds work without network access — useful in air-gapped environments or
+        to guarantee stability.
+      </p>
+      <pre><code><span class="cmt"># Copy all dependencies to ./vendor</span>
+go mod vendor
+
+<span class="cmt"># Build using vendored dependencies</span>
+go build -mod=vendor ./...</code></pre>
+
+      <h2>Publishing Your Module</h2>
+      <p>
+        To publish a Go module, you don't need to register anywhere. Just:
+      </p>
+      <ol>
+        <li>Push your code to a public repository (GitHub, GitLab, etc.).</li>
+        <li>Tag the commit: <code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0</code></li>
+        <li>Anyone can now <code>go get github.com/you/yourmodule@v1.0.0</code></li>
+      </ol>
+      <p>
+        The Go module proxy (<code>proxy.golang.org</code>) will cache it automatically
+        on first request, ensuring availability even if your repo disappears.
+      </p>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li><code>go mod init</code> creates a module; the path should match your repo URL.</li>
+          <li><code>go get pkg@version</code> adds a dependency; <code>go mod tidy</code> cleans up unused ones.</li>
+          <li><code>go.sum</code> is auto-generated and stores hashes — never edit it manually.</li>
+          <li>Breaking changes require a major version bump and a new import path (<code>/v2</code>).</li>
+          <li>Use <code>replace</code> for local development; <code>go mod vendor</code> for offline builds.</li>
+          <li>Publishing is just a git tag — no registry upload required.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 27.1 — Create and import a local module</div>
+          <p>
+            Create two directories: <code>calculator/</code> and <code>app/</code>.
+            In <code>calculator/</code>, initialise a module <code>example.com/calculator</code>
+            and write an <code>Add</code> function. In <code>app/</code>, initialise a
+            module and use a <code>replace</code> directive to import the local calculator.
+            Print the result of <code>Add(3, 4)</code>.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 27.2 — Tidy check</div>
+          <p>
+            In an existing module, manually add a fake <code>require</code> entry to
+            <code>go.mod</code> for a package you don't use. Run <code>go mod tidy</code>
+            and observe it being removed. Then import a real package in your code without
+            running <code>go get</code> first — observe the error, then run
+            <code>go mod tidy</code> to fix it.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 27.3 — Quiz</div>
+          <p>What command removes unused dependencies from <code>go.mod</code> and <code>go.sum</code>?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q27-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q27-3','out27-3',['go mod tidy','mod tidy'],'Correct! go mod tidy removes unused entries and adds any missing ones to keep go.mod accurate.')">Check Answer</button>
+            <div class="exercise-output" id="out27-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-26.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 26: Databases</span>
+        </a>
+        <a href="chapter-28.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 28: Frameworks</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

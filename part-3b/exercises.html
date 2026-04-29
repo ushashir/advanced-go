@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part 3 Exercises — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="chapter-17.html">Ch 17 · Goroutines</a><a href="chapter-18.html">Ch 18 · Channels</a><a href="chapter-19.html">Ch 19 · Select</a><a href="chapter-20.html">Ch 20 · sync Package</a><a href="chapter-21.html">Ch 21 · Context</a><a href="chapter-22.html">Ch 22 · Race Conditions</a><a href="exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="../part-4/chapter-23.html">Ch 23 · Standard Library</a><a href="../part-4/chapter-24.html">Ch 24 · Testing</a><a href="../part-4/chapter-25.html">Ch 25 · HTTP Servers</a><a href="../part-4/chapter-26.html">Ch 26 · Databases</a><a href="../part-4/chapter-27.html">Ch 27 · Go Modules</a><a href="../part-4/chapter-28.html">Ch 28 · Frameworks</a><a href="../part-4/exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-3b">Part 3</div>
+        <h1>Part 3 Exercises</h1>
+        <p class="chapter-intro">These exercises cover Chapters 17–22: goroutines, channels, select, the sync package, context, and race conditions. Concurrency is best learned by writing and breaking things — lean in.</p>
+      </div>
+
+      <div class="exercises">
+        <h3>Section A — Goroutines &amp; WaitGroups</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.1 — Parallel downloader</div>
+          <p>
+            Simulate downloading 10 files concurrently. Each goroutine should sleep a
+            random duration between 50–300ms (representing download time) and print
+            "Downloaded file-N in Xms". Use a <code>WaitGroup</code> to wait for all
+            downloads. Print the total elapsed time.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.2 — Worker pool</div>
+          <p>
+            Implement a fixed-size worker pool with 3 workers. Send 20 jobs (integers)
+            through a jobs channel. Each worker should print "Worker W processed job J".
+            Close the jobs channel when all jobs are sent. Use a WaitGroup to wait for
+            all workers to finish.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section B — Channels &amp; Pipelines</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.1 — Three-stage pipeline</div>
+          <p>
+            Build a three-stage pipeline:
+          </p>
+          <ul>
+            <li>Stage 1 (<code>generate</code>): emits integers 1–10 on a channel then closes it</li>
+            <li>Stage 2 (<code>double</code>): reads each number and sends it doubled</li>
+            <li>Stage 3 (<code>filter</code>): only passes through values greater than 10</li>
+          </ul>
+          <p>Range over the final channel and print the results.</p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.2 — Fan-out fan-in</div>
+          <p>
+            Write a <code>merge</code> function that takes two receive-only channels of
+            integers and fans them in to a single output channel. Launch two goroutines
+            that each generate 5 numbers. Merge their outputs and print all 10 results.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section C — Select &amp; Timeouts</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.1 — Debouncer</div>
+          <p>
+            Write a debounce function: given an input channel of strings and a delay
+            duration, it should only forward the most recent value after the delay has
+            passed with no new inputs. Use <code>select</code> with <code>time.After</code>
+            to reset the timer on each new input.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.2 — Heartbeat</div>
+          <p>
+            Write a goroutine that sends a heartbeat on a channel every 200ms. Write
+            a second goroutine that reads from the heartbeat channel and prints "beat"
+            each time. After 1 second, cancel both using a context. Confirm exactly
+            5 beats are printed.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section D — sync Package &amp; Race Conditions</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise D.1 — Concurrent hit counter</div>
+          <p>
+            Build an HTTP-style hit counter for multiple routes (e.g., "/", "/about",
+            "/contact"). Use a <code>sync.RWMutex</code> around a <code>map[string]int</code>.
+            Launch 200 goroutines each randomly incrementing one of the three routes.
+            Print the final totals and verify they sum to 200.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise D.2 — Once initialised cache</div>
+          <p>
+            Implement a configuration loader that reads from a "slow" source (sleep 100ms
+            to simulate I/O). Use <code>sync.Once</code> to ensure it is called only once.
+            Launch 20 goroutines all requesting the config simultaneously — confirm the
+            sleep only occurs once by checking elapsed time (should be ~100ms total,
+            not 2000ms).
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise D.3 — Find the race</div>
+          <p>
+            The following code has a race condition. Identify it, verify it with
+            <code>go run -race</code>, then fix it with the most appropriate tool
+            (atomic, mutex, or channel):
+          </p>
+          <pre style="margin-top:0.75rem"><code>var ready bool
+
+go func() {
+    time.Sleep(100 * time.Millisecond)
+    ready = true
+}()
+
+for !ready {
+    time.Sleep(10 * time.Millisecond)
+}
+fmt.Println("go!")</code></pre>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section E — Context</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise E.1 — Cancellable search</div>
+          <p>
+            Write a <code>search(ctx context.Context, query string)</code> function
+            that simulates searching three "databases" concurrently (each goroutine
+            sleeps a random 50–200ms). Return the result of whichever database responds
+            first and cancel the other two using the context. Print which database won.
+          </p>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-22.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 22: Race Conditions</span>
+        </a>
+        <a href="../part-4/chapter-23.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 23: Standard Library</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

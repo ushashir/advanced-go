@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 25: HTTP Servers — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4 · Chapter 25</div>
+        <h1>HTTP Servers with net/http</h1>
+        <p class="chapter-intro">Go's <code>net/http</code> package is one of the most capable HTTP libraries in any language — and it ships in the standard library. You can build a production-grade web server without installing a single dependency.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li>Starting an HTTP server with <code>http.ListenAndServe</code></li>
+          <li>Registering routes with <code>http.HandleFunc</code> and the new <code>http.ServeMux</code></li>
+          <li>Reading request data — path params, query strings, body</li>
+          <li>Writing JSON responses</li>
+          <li>Middleware — logging, authentication, CORS</li>
+          <li>Graceful shutdown</li>
+        </ul>
+      </div>
+
+      <h2>Hello, Web Server</h2>
+      <pre><code><span class="kw">package</span> main
+
+<span class="kw">import</span> (
+    <span class="str">"fmt"</span>
+    <span class="str">"net/http"</span>
+)
+
+<span class="kw">func</span> <span class="fn">main</span>() {
+    http.<span class="fn">HandleFunc</span>(<span class="str">"GET /hello"</span>, <span class="kw">func</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+        fmt.<span class="fn">Fprintln</span>(w, <span class="str">"Hello, Go!"</span>)
+    })
+
+    fmt.<span class="fn">Println</span>(<span class="str">"Listening on :8080"</span>)
+    http.<span class="fn">ListenAndServe</span>(<span class="str">":8080"</span>, <span class="kw">nil</span>)
+}</code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 Go 1.22 enhanced ServeMux</div>
+        <p>
+          Since Go 1.22 you can include the HTTP method in the pattern:
+          <code>"GET /users"</code>, <code>"POST /users"</code>, <code>"DELETE /users/{id}"</code>.
+          Path parameters like <code>{id}</code> are extracted with
+          <code>r.PathValue("id")</code>. For older Go versions, use a third-party
+          router like Gorilla Mux or Chi.
+        </p>
+      </div>
+
+      <h2>Reading Request Data</h2>
+      <pre><code><span class="kw">func</span> <span class="fn">userHandler</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+    <span class="cmt">// Path parameter (Go 1.22+)</span>
+    id := r.<span class="fn">PathValue</span>(<span class="str">"id"</span>)
+
+    <span class="cmt">// Query parameter: GET /users?active=true</span>
+    active := r.<span class="var">URL</span>.<span class="var">Query</span>().<span class="fn">Get</span>(<span class="str">"active"</span>)
+
+    <span class="cmt">// Request headers</span>
+    token := r.<span class="var">Header</span>.<span class="fn">Get</span>(<span class="str">"Authorization"</span>)
+
+    <span class="cmt">// Decode JSON body</span>
+    <span class="kw">var</span> payload <span class="typ">CreateUserRequest</span>
+    <span class="kw">if</span> err := json.<span class="fn">NewDecoder</span>(r.<span class="var">Body</span>).<span class="fn">Decode</span>(&amp;payload); err != <span class="kw">nil</span> {
+        http.<span class="fn">Error</span>(w, <span class="str">"invalid JSON"</span>, http.<span class="var">StatusBadRequest</span>)
+        <span class="kw">return</span>
+    }
+
+    _ = id; _ = active; _ = token  <span class="cmt">// use them...</span>
+}</code></pre>
+
+      <h2>Writing JSON Responses</h2>
+      <pre><code><span class="kw">func</span> <span class="fn">writeJSON</span>(w http.<span class="typ">ResponseWriter</span>, status <span class="typ">int</span>, v <span class="kw">any</span>) {
+    w.<span class="var">Header</span>().<span class="fn">Set</span>(<span class="str">"Content-Type"</span>, <span class="str">"application/json"</span>)
+    w.<span class="fn">WriteHeader</span>(status)
+    json.<span class="fn">NewEncoder</span>(w).<span class="fn">Encode</span>(v)
+}
+
+<span class="kw">func</span> <span class="fn">getUserHandler</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+    user := <span class="typ">User</span>{ID: <span class="num">1</span>, Name: <span class="str">"Alice"</span>}
+    <span class="fn">writeJSON</span>(w, http.<span class="var">StatusOK</span>, user)
+}
+
+<span class="kw">func</span> <span class="fn">notFoundHandler</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+    <span class="fn">writeJSON</span>(w, http.<span class="var">StatusNotFound</span>, <span class="kw">map</span>[<span class="typ">string</span>]<span class="typ">string</span>{
+        <span class="str">"error"</span>: <span class="str">"user not found"</span>,
+    })
+}</code></pre>
+
+      <h2>Middleware</h2>
+      <p>
+        Middleware wraps an <code>http.Handler</code> to add cross-cutting behaviour.
+        The pattern is simple: accept a handler, return a handler.
+      </p>
+      <pre><code><span class="kw">type</span> <span class="typ">Middleware</span> <span class="kw">func</span>(http.<span class="typ">Handler</span>) http.<span class="typ">Handler</span>
+
+<span class="kw">func</span> <span class="fn">Logger</span>(next http.<span class="typ">Handler</span>) http.<span class="typ">Handler</span> {
+    <span class="kw">return</span> http.<span class="fn">HandlerFunc</span>(<span class="kw">func</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+        start := time.<span class="fn">Now</span>()
+        next.<span class="fn">ServeHTTP</span>(w, r)
+        fmt.<span class="fn">Printf</span>(<span class="str">"%s %s %v\n"</span>, r.<span class="var">Method</span>, r.<span class="var">URL</span>.<span class="var">Path</span>, time.<span class="fn">Since</span>(start))
+    })
+}
+
+<span class="kw">func</span> <span class="fn">RequireAuth</span>(next http.<span class="typ">Handler</span>) http.<span class="typ">Handler</span> {
+    <span class="kw">return</span> http.<span class="fn">HandlerFunc</span>(<span class="kw">func</span>(w http.<span class="typ">ResponseWriter</span>, r *http.<span class="typ">Request</span>) {
+        token := r.<span class="var">Header</span>.<span class="fn">Get</span>(<span class="str">"Authorization"</span>)
+        <span class="kw">if</span> token == <span class="str">""</span> {
+            http.<span class="fn">Error</span>(w, <span class="str">"unauthorised"</span>, http.<span class="var">StatusUnauthorized</span>)
+            <span class="kw">return</span>
+        }
+        next.<span class="fn">ServeHTTP</span>(w, r)
+    })
+}
+
+<span class="cmt">// Wrap the mux with middleware</span>
+mux := http.<span class="fn">NewServeMux</span>()
+mux.<span class="fn">HandleFunc</span>(<span class="str">"GET /users"</span>, <span class="fn">listUsers</span>)
+
+handler := <span class="fn">Logger</span>(<span class="fn">RequireAuth</span>(mux))
+http.<span class="fn">ListenAndServe</span>(<span class="str">":8080"</span>, handler)</code></pre>
+
+      <h2>Graceful Shutdown</h2>
+      <p>
+        A server should finish in-flight requests before exiting. Use
+        <code>http.Server.Shutdown</code> with a context to do this cleanly:
+      </p>
+      <pre><code>srv := &amp;http.<span class="typ">Server</span>{Addr: <span class="str">":8080"</span>, Handler: mux}
+
+<span class="kw">go</span> <span class="kw">func</span>() {
+    <span class="kw">if</span> err := srv.<span class="fn">ListenAndServe</span>(); err != http.<span class="var">ErrServerClosed</span> {
+        log.<span class="fn">Fatal</span>(err)
+    }
+}()
+
+<span class="cmt">// Wait for interrupt signal</span>
+quit := <span class="fn">make</span>(<span class="kw">chan</span> os.<span class="typ">Signal</span>, <span class="num">1</span>)
+signal.<span class="fn">Notify</span>(quit, syscall.<span class="var">SIGINT</span>, syscall.<span class="var">SIGTERM</span>)
+<span class="op">&lt;-</span>quit
+
+<span class="cmt">// Give ongoing requests 30 seconds to finish</span>
+ctx, cancel := context.<span class="fn">WithTimeout</span>(context.<span class="fn">Background</span>(), <span class="num">30</span>*time.<span class="var">Second</span>)
+<span class="kw">defer</span> <span class="fn">cancel</span>()
+srv.<span class="fn">Shutdown</span>(ctx)</code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li><code>http.ListenAndServe(":8080", nil)</code> starts a server using the default mux.</li>
+          <li>Go 1.22 supports method-and-path patterns like <code>"GET /users/{id}"</code> natively.</li>
+          <li>Middleware follows the <code>func(http.Handler) http.Handler</code> pattern.</li>
+          <li>Always set <code>Content-Type: application/json</code> before <code>WriteHeader</code> — headers can't be changed after the first write.</li>
+          <li>Use <code>server.Shutdown(ctx)</code> for graceful shutdown — never <code>os.Exit</code> in a server.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 25.1 — In-memory REST API</div>
+          <p>
+            Build a small in-memory REST API for a <code>Task</code> struct
+            (<code>ID int</code>, <code>Title string</code>, <code>Done bool</code>).
+            Implement four routes: <code>GET /tasks</code>, <code>POST /tasks</code>,
+            <code>GET /tasks/{id}</code>, <code>DELETE /tasks/{id}</code>.
+            Return JSON for all responses.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 25.2 — Request logger middleware</div>
+          <p>
+            Write a middleware that logs: method, path, status code, and duration.
+            To capture the status code, wrap <code>http.ResponseWriter</code> in a
+            struct that intercepts <code>WriteHeader</code> calls. Test it with
+            <code>httptest</code>.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 25.3 — Quiz</div>
+          <p>In Go 1.22+, how do you read a URL path parameter like <code>{id}</code> from a request?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q25-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q25-3','out25-3',['r.pathvalue','r.pathvalue(\"id\")','pathvalue','r.PathValue'],'Correct! r.PathValue(\"id\") returns the value of the {id} path segment in Go 1.22+.')">Check Answer</button>
+            <div class="exercise-output" id="out25-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-24.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 24: Testing</span>
+        </a>
+        <a href="chapter-26.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 26: Databases</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

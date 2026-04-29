@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Part 4 Exercises — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4</div>
+        <h1>Part 4 Exercises</h1>
+        <p class="chapter-intro">These exercises bring together the full Go ecosystem — standard library, testing, HTTP, databases, and frameworks. The capstone project at the end ties everything together into a small but realistic API.</p>
+      </div>
+
+      <div class="exercises">
+        <h3>Section A — Standard Library</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.1 — CSV report</div>
+          <p>
+            Read a CSV file of sales records (columns: date, product, amount).
+            Parse each row using <code>encoding/csv</code>.
+            Compute the total sales per product and write a summary JSON file
+            using <code>encoding/json</code> and <code>os.WriteFile</code>.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise A.2 — HTTP health probe</div>
+          <p>
+            Write a CLI tool that takes a list of URLs as arguments, makes a
+            concurrent HEAD request to each (with a 5-second timeout using
+            <code>context.WithTimeout</code>), and prints whether each URL
+            returned 2xx, timed out, or errored. Use a WaitGroup.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section B — Testing</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.1 — Fully tested HTTP API</div>
+          <p>
+            Take any handler you've written and write a complete test suite using
+            <code>httptest</code>:
+          </p>
+          <ul>
+            <li>Happy path (correct input, 200/201)</li>
+            <li>Validation failure (bad input, 400)</li>
+            <li>Not found (non-existent ID, 404)</li>
+          </ul>
+          <p>Aim for 100% branch coverage. Run <code>go test -cover</code> to verify.</p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise B.2 — Interface-driven testing</div>
+          <p>
+            Define a <code>Storage</code> interface used by your HTTP handler.
+            Implement it with both a real DB version and an in-memory mock.
+            Write tests that use the mock so tests run with no database dependency.
+          </p>
+        </div>
+      </div>
+
+      <div class="exercises" style="margin-top:1.5rem">
+        <h3>Section C — Capstone Project: Notes API</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise C.1 — Build a full Notes REST API</div>
+          <p>
+            Build a complete notes API with the following requirements:
+          </p>
+          <ul>
+            <li><strong>Framework:</strong> Gin</li>
+            <li><strong>Database:</strong> SQLite with <code>database/sql</code> (or GORM)</li>
+            <li><strong>Endpoints:</strong>
+              <ul>
+                <li><code>POST /notes</code> — create a note (title + body, validated)</li>
+                <li><code>GET /notes</code> — list all notes</li>
+                <li><code>GET /notes/:id</code> — get a single note</li>
+                <li><code>PUT /notes/:id</code> — update title/body</li>
+                <li><code>DELETE /notes/:id</code> — delete a note</li>
+              </ul>
+            </li>
+            <li><strong>Middleware:</strong> request logger, graceful shutdown on SIGTERM</li>
+            <li><strong>Tests:</strong> table-driven tests for each endpoint using <code>httptest</code></li>
+            <li><strong>Config:</strong> read <code>PORT</code> and <code>DB_PATH</code> from environment variables</li>
+          </ul>
+          <p>
+            This is the capstone exercise — it combines everything from Parts 1–4.
+            Take your time, write it cleanly, and run <code>go test -race -cover ./...</code>
+            before calling it done.
+          </p>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="chapter-28.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Chapter 28: Frameworks</span>
+        </a>
+        <a href="../part-5/chapter-29.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 29: The Future of Go</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

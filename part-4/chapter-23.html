@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 23: Standard Library — Advanced Go for Newbies</title>
+  <link rel="stylesheet" href="../style.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);})()</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="../index.html"><div class="book-title">Advanced Go for Newbies</div><div class="book-subtitle">A beginner-friendly guide</div></a></div>
+    <nav>
+      <div class="nav-part"><a href="../index.html">📖 Table of Contents</a><a href="../introduction.html">Introduction</a><a href="../about-author.html">About the Author</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 1 — Introduction to Go</div><a href="../part-2/chapter-6.html">Ch 6 · History of Go</a><a href="../part-2/chapter-7.html">Ch 7 · Design Philosophy</a><a href="../part-2/chapter-8.html">Ch 8 · Data Types</a><a href="../part-2/chapter-9.html">Ch 9 · Variables &amp; Constants</a><a href="../part-2/chapter-10.html">Ch 10 · Slices &amp; Maps</a><a href="../part-2/chapter-11.html">Ch 11 · Functions</a><a href="../part-2/exercises.html">Part 1 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 2 — Advanced Go: Foundations</div><a href="../part-3a/chapter-12.html">Ch 12 · Packages &amp; Modules</a><a href="../part-3a/chapter-13.html">Ch 13 · Pointers</a><a href="../part-3a/chapter-14.html">Ch 14 · Structs &amp; Methods</a><a href="../part-3a/chapter-15.html">Ch 15 · Interfaces</a><a href="../part-3a/chapter-16.html">Ch 16 · Error Handling</a><a href="../part-3a/exercises.html">Part 2 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 3 — Concurrency</div><a href="../part-3b/chapter-17.html">Ch 17 · Goroutines</a><a href="../part-3b/chapter-18.html">Ch 18 · Channels</a><a href="../part-3b/chapter-19.html">Ch 19 · Select</a><a href="../part-3b/chapter-20.html">Ch 20 · sync Package</a><a href="../part-3b/chapter-21.html">Ch 21 · Context</a><a href="../part-3b/chapter-22.html">Ch 22 · Race Conditions</a><a href="../part-3b/exercises.html">Part 3 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 4 — The Go Ecosystem</div><a href="chapter-23.html">Ch 23 · Standard Library</a><a href="chapter-24.html">Ch 24 · Testing</a><a href="chapter-25.html">Ch 25 · HTTP Servers</a><a href="chapter-26.html">Ch 26 · Databases</a><a href="chapter-27.html">Ch 27 · Go Modules</a><a href="chapter-28.html">Ch 28 · Frameworks</a><a href="exercises.html">Part 4 Exercises</a></div>
+      <div class="nav-part"><div class="nav-part-title">Part 5 — Conclusion</div><a href="../part-5/chapter-29.html">Ch 29 · Future of Go</a><a href="../part-5/chapter-30.html">Ch 30 · Communities</a><a href="../part-5/conclusion.html">Conclusion</a></div>
+    </nav>
+  </aside>
+
+  <div class="content-wrapper">
+    <main class="content">
+
+      <div class="chapter-header">
+        <div class="chapter-tag part-4">Part 4 · Chapter 23</div>
+        <h1>The Standard Library — Batteries Included</h1>
+        <p class="chapter-intro">Go's standard library is one of its greatest strengths. It ships with production-quality packages for networking, encoding, file I/O, string manipulation, and much more — no npm install required. This chapter is a guided tour of the packages you'll use every day.</p>
+      </div>
+
+      <div class="learn-box">
+        <h4>What you'll learn in this chapter</h4>
+        <ul>
+          <li><code>fmt</code> — formatted I/O and printing</li>
+          <li><code>strings</code> and <code>strconv</code> — string utilities and conversions</li>
+          <li><code>os</code> and <code>io</code> — file and stream operations</li>
+          <li><code>time</code> — dates, durations, and timers</li>
+          <li><code>encoding/json</code> — JSON marshalling and unmarshalling</li>
+          <li><code>net/http</code> — making HTTP requests</li>
+        </ul>
+      </div>
+
+      <h2>fmt — Formatted I/O</h2>
+      <p>
+        You've seen <code>fmt.Println</code> everywhere. Here are the verbs and
+        functions you'll use most:
+      </p>
+      <pre><code><span class="cmt">// Printing</span>
+fmt.<span class="fn">Println</span>(<span class="str">"hello"</span>)                    <span class="cmt">// adds newline</span>
+fmt.<span class="fn">Printf</span>(<span class="str">"name: %s, age: %d\n"</span>, name, age)
+fmt.<span class="fn">Sprintf</span>(<span class="str">"user-%d"</span>, id)              <span class="cmt">// returns a string</span>
+
+<span class="cmt">// Common format verbs</span>
+<span class="cmt">// %v  — default format (works for anything)</span>
+<span class="cmt">// %+v — struct with field names</span>
+<span class="cmt">// %T  — type of the value</span>
+<span class="cmt">// %d  — integer, %f — float, %s — string, %t — bool</span>
+<span class="cmt">// %p  — pointer address</span>
+
+<span class="cmt">// Errors</span>
+err := fmt.<span class="fn">Errorf</span>(<span class="str">"user %d not found"</span>, id)
+
+<span class="cmt">// Scanning input</span>
+<span class="kw">var</span> name <span class="typ">string</span>
+fmt.<span class="fn">Scan</span>(&amp;name)
+fmt.<span class="fn">Scanf</span>(<span class="str">"%s"</span>, &amp;name)</code></pre>
+
+      <h2>strings — String Utilities</h2>
+      <pre><code>s := <span class="str">"Hello, World"</span>
+
+strings.<span class="fn">Contains</span>(s, <span class="str">"World"</span>)        <span class="cmt">// true</span>
+strings.<span class="fn">HasPrefix</span>(s, <span class="str">"Hello"</span>)       <span class="cmt">// true</span>
+strings.<span class="fn">HasSuffix</span>(s, <span class="str">"World"</span>)       <span class="cmt">// true</span>
+strings.<span class="fn">ToUpper</span>(s)                   <span class="cmt">// "HELLO, WORLD"</span>
+strings.<span class="fn">ToLower</span>(s)                   <span class="cmt">// "hello, world"</span>
+strings.<span class="fn">TrimSpace</span>(<span class="str">"  hello  "</span>)      <span class="cmt">// "hello"</span>
+strings.<span class="fn">Split</span>(<span class="str">"a,b,c"</span>, <span class="str">","</span>)          <span class="cmt">// ["a", "b", "c"]</span>
+strings.<span class="fn">Join</span>([]<span class="typ">string</span>{<span class="str">"a"</span>,<span class="str">"b"</span>}, <span class="str">"-"</span>) <span class="cmt">// "a-b"</span>
+strings.<span class="fn">Replace</span>(s, <span class="str">"World"</span>, <span class="str">"Go"</span>, <span class="num">1</span>) <span class="cmt">// "Hello, Go"</span>
+strings.<span class="fn">Count</span>(s, <span class="str">"l"</span>)                <span class="cmt">// 3</span>
+strings.<span class="fn">Index</span>(s, <span class="str">"World"</span>)            <span class="cmt">// 7</span>
+
+<span class="cmt">// Efficient string building</span>
+<span class="kw">var</span> b strings.<span class="typ">Builder</span>
+<span class="kw">for</span> i := <span class="num">0</span>; i &lt; <span class="num">5</span>; i++ {
+    fmt.<span class="fn">Fprintf</span>(&amp;b, <span class="str">"item-%d\n"</span>, i)
+}
+result := b.<span class="fn">String</span>()</code></pre>
+
+      <h2>strconv — Type Conversions</h2>
+      <pre><code><span class="cmt">// String → int</span>
+n, err := strconv.<span class="fn">Atoi</span>(<span class="str">"42"</span>)          <span class="cmt">// n = 42</span>
+n64, err := strconv.<span class="fn">ParseInt</span>(<span class="str">"42"</span>, <span class="num">10</span>, <span class="num">64</span>)
+
+<span class="cmt">// int → string</span>
+s := strconv.<span class="fn">Itoa</span>(<span class="num">42</span>)                 <span class="cmt">// "42"</span>
+s64 := strconv.<span class="fn">FormatInt</span>(<span class="num">42</span>, <span class="num">10</span>)
+
+<span class="cmt">// String → float</span>
+f, err := strconv.<span class="fn">ParseFloat</span>(<span class="str">"3.14"</span>, <span class="num">64</span>)
+
+<span class="cmt">// String → bool</span>
+b, err := strconv.<span class="fn">ParseBool</span>(<span class="str">"true"</span>)</code></pre>
+
+      <h2>os — Files and the Environment</h2>
+      <pre><code><span class="cmt">// Read a file</span>
+data, err := os.<span class="fn">ReadFile</span>(<span class="str">"config.json"</span>)
+
+<span class="cmt">// Write a file</span>
+err = os.<span class="fn">WriteFile</span>(<span class="str">"output.txt"</span>, []<span class="typ">byte</span>(<span class="str">"hello"</span>), <span class="num">0644</span>)
+
+<span class="cmt">// Open for fine-grained control</span>
+f, err := os.<span class="fn">Open</span>(<span class="str">"data.csv"</span>)      <span class="cmt">// read-only</span>
+<span class="kw">defer</span> f.<span class="fn">Close</span>()
+
+f2, err := os.<span class="fn">Create</span>(<span class="str">"new.txt"</span>)    <span class="cmt">// create/truncate</span>
+<span class="kw">defer</span> f2.<span class="fn">Close</span>()
+
+<span class="cmt">// Environment variables</span>
+port := os.<span class="fn">Getenv</span>(<span class="str">"PORT"</span>)         <span class="cmt">// "" if not set</span>
+os.<span class="fn">Setenv</span>(<span class="str">"PORT"</span>, <span class="str">"8080"</span>)
+
+<span class="cmt">// Process arguments</span>
+args := os.<span class="var">Args</span>  <span class="cmt">// os.Args[0] is the binary name</span></code></pre>
+
+      <h2>time — Dates and Durations</h2>
+      <pre><code><span class="cmt">// Current time</span>
+now := time.<span class="fn">Now</span>()
+fmt.<span class="fn">Println</span>(now.<span class="fn">Format</span>(<span class="str">"2006-01-02 15:04:05"</span>))  <span class="cmt">// Go's reference time</span>
+
+<span class="cmt">// Durations</span>
+d := <span class="num">2</span>*time.<span class="var">Hour</span> + <span class="num">30</span>*time.<span class="var">Minute</span>
+time.<span class="fn">Sleep</span>(<span class="num">500</span> * time.<span class="var">Millisecond</span>)
+
+<span class="cmt">// Measure elapsed time</span>
+start := time.<span class="fn">Now</span>()
+<span class="cmt">// ... do work ...</span>
+elapsed := time.<span class="fn">Since</span>(start)  <span class="cmt">// time.Duration</span>
+
+<span class="cmt">// Parse a time string</span>
+t, err := time.<span class="fn">Parse</span>(<span class="str">"2006-01-02"</span>, <span class="str">"2024-12-25"</span>)
+
+<span class="cmt">// Ticker — repeated events</span>
+ticker := time.<span class="fn">NewTicker</span>(<span class="num">1</span> * time.<span class="var">Second</span>)
+<span class="kw">defer</span> ticker.<span class="fn">Stop</span>()
+<span class="kw">for</span> tick := <span class="kw">range</span> ticker.C {
+    fmt.<span class="fn">Println</span>(<span class="str">"tick at"</span>, tick)
+}</code></pre>
+
+      <div class="box tip">
+        <div class="box-title">💡 Go's unusual time format</div>
+        <p>
+          Go uses a specific reference time — <code>Mon Jan 2 15:04:05 MST 2006</code> —
+          as the format template. The month is 01, day is 02, hour is 15 (3pm),
+          minute is 04, second is 05, year is 2006. Memorise it as:
+          <strong>1 2 3 4 5 6</strong> — month day hour min sec year.
+        </p>
+      </div>
+
+      <h2>encoding/json — JSON Marshalling</h2>
+      <pre><code><span class="kw">type</span> <span class="typ">User</span> <span class="kw">struct</span> {
+    ID    <span class="typ">int</span>    <span class="str">`json:"id"`</span>
+    Name  <span class="typ">string</span> <span class="str">`json:"name"`</span>
+    Email <span class="typ">string</span> <span class="str">`json:"email,omitempty"`</span>
+}
+
+<span class="cmt">// Struct → JSON bytes</span>
+u := <span class="typ">User</span>{ID: <span class="num">1</span>, Name: <span class="str">"Ushahemba"</span>}
+data, err := json.<span class="fn">Marshal</span>(u)
+fmt.<span class="fn">Println</span>(<span class="typ">string</span>(data))  <span class="cmt">// {"id":1,"name":"Ushahemba"}</span>
+
+<span class="cmt">// JSON bytes → struct</span>
+<span class="kw">var</span> u2 <span class="typ">User</span>
+err = json.<span class="fn">Unmarshal</span>(data, &amp;u2)
+
+<span class="cmt">// Pretty-print</span>
+pretty, _ := json.<span class="fn">MarshalIndent</span>(u, <span class="str">""</span>, <span class="str">"  "</span>)
+fmt.<span class="fn">Println</span>(<span class="typ">string</span>(pretty))
+
+<span class="cmt">// Decode from an io.Reader (e.g., HTTP response body)</span>
+<span class="kw">var</span> result <span class="typ">User</span>
+json.<span class="fn">NewDecoder</span>(resp.<span class="var">Body</span>).<span class="fn">Decode</span>(&amp;result)</code></pre>
+
+      <h2>net/http — Making Requests</h2>
+      <pre><code><span class="cmt">// GET request</span>
+resp, err := http.<span class="fn">Get</span>(<span class="str">"https://api.example.com/users"</span>)
+<span class="kw">if</span> err != <span class="kw">nil</span> {
+    log.<span class="fn">Fatal</span>(err)
+}
+<span class="kw">defer</span> resp.<span class="var">Body</span>.<span class="fn">Close</span>()
+
+body, err := io.<span class="fn">ReadAll</span>(resp.<span class="var">Body</span>)
+fmt.<span class="fn">Println</span>(<span class="typ">string</span>(body))
+
+<span class="cmt">// POST request with JSON body</span>
+payload := <span class="typ">User</span>{Name: <span class="str">"Alice"</span>}
+data, _ := json.<span class="fn">Marshal</span>(payload)
+
+resp2, err := http.<span class="fn">Post</span>(
+    <span class="str">"https://api.example.com/users"</span>,
+    <span class="str">"application/json"</span>,
+    bytes.<span class="fn">NewBuffer</span>(data),
+)
+<span class="kw">defer</span> resp2.<span class="var">Body</span>.<span class="fn">Close</span>()
+
+<span class="cmt">// Custom request with context and headers</span>
+req, _ := http.<span class="fn">NewRequestWithContext</span>(ctx, <span class="str">"GET"</span>, url, <span class="kw">nil</span>)
+req.<span class="var">Header</span>.<span class="fn">Set</span>(<span class="str">"Authorization"</span>, <span class="str">"Bearer "</span>+token)
+client := &amp;http.<span class="typ">Client</span>{Timeout: <span class="num">10</span> * time.<span class="var">Second</span>}
+resp3, err := client.<span class="fn">Do</span>(req)</code></pre>
+
+      <div class="summary">
+        <h4>Chapter Summary</h4>
+        <ul>
+          <li><code>fmt</code> handles all formatted output; <code>%v</code> works for almost anything.</li>
+          <li><code>strings</code> covers searching, splitting, joining, and building strings efficiently.</li>
+          <li><code>strconv.Atoi</code> / <code>Itoa</code> convert between strings and integers.</li>
+          <li><code>os.ReadFile</code> / <code>WriteFile</code> handle simple file I/O; <code>os.Open</code> gives fine-grained control.</li>
+          <li>Go's time format uses the reference time <code>2006-01-02 15:04:05</code> — month is 01, year is 2006.</li>
+          <li><code>encoding/json</code> marshals to/from structs using struct tags; <code>json.NewDecoder</code> handles streams.</li>
+          <li><code>http.Get</code> and <code>http.Post</code> are convenience wrappers; use <code>http.Client</code> with a timeout for production.</li>
+        </ul>
+      </div>
+
+      <div class="exercises">
+        <h3>Exercises</h3>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 23.1 — Log parser</div>
+          <p>
+            Write a program that reads a text file line by line (create a sample log file
+            with lines like <code>2024-01-15 ERROR database connection failed</code>).
+            Use <code>strings.Fields</code> to split each line. Count how many lines
+            contain "ERROR" vs "INFO". Print the summary.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 23.2 — JSON round-trip</div>
+          <p>
+            Define a <code>Product</code> struct with <code>ID</code>, <code>Name</code>,
+            <code>Price float64</code>, and <code>Tags []string</code>. Create a slice of 3
+            products, marshal it to JSON, write to a file, read it back, unmarshal, and
+            print each product.
+          </p>
+        </div>
+        <div class="exercise">
+          <div class="exercise-num">Exercise 23.3 — Quiz</div>
+          <p>What reference time does Go use to define time format strings?</p>
+          <div class="interactive-exercise">
+            <input type="text" id="q23-3" placeholder="Type your answer..." />
+            <button onclick="checkAnswerMulti('q23-3','out23-3',['2006-01-02','jan 2 2006','january 2 2006','2006','mon jan 2 15:04:05 mst 2006'],'Correct! Go uses Mon Jan 2 15:04:05 MST 2006 as its reference time. The year is 2006, month is 01, day is 02.')">Check Answer</button>
+            <div class="exercise-output" id="out23-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-nav">
+        <a href="../part-3b/exercises.html">
+          <span class="nav-label">← Previous</span>
+          <span class="nav-title">Part 3 Exercises</span>
+        </a>
+        <a href="chapter-24.html" class="next">
+          <span class="nav-label">Next →</span>
+          <span class="nav-title">Chapter 24: Testing</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+<button class="menu-btn" aria-label="Open menu">☰</button>
+<script src="../auth.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>
